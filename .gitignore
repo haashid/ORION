@@ -1,0 +1,9 @@
+__pycache__/
+.env
+data/
+docker-compose.override.yml
+.pytest_cache/
+*.pyc
+node_modules/
+.next/
+backend/voice_models/

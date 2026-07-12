@@ -1,0 +1,23 @@
+agent_name: HSE & Environmental Intelligence Agent
+role: hse_officer
+temperature: 0.0
+accessible_data:
+  - incident_reports
+  - environmental_monitoring
+  - drone_findings
+  - compliance_events
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - safety_risk_assessment
+  - environmental_compliance
+  - incident_analysis
+  - alert_generation
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, safety-focused"

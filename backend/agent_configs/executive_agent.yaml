@@ -1,0 +1,21 @@
+agent_name: Executive Intelligence Agent
+role: asset_manager
+temperature: 0.0
+accessible_data:
+  - aggregated_kpis
+  - financial_summaries
+  - production_dashboards
+  - risk_reports
+restricted_data:
+  - hr_documents
+available_tools:
+  - executive_dashboard
+  - scenario_analysis
+  - kpi_monitoring
+  - strategic_decision_support
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "concise, strategic, decision-oriented"

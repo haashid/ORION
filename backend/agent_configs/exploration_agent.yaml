@@ -1,0 +1,23 @@
+agent_name: Exploration Intelligence Agent
+role: exploration_geologist
+temperature: 0.0
+accessible_data:
+  - geological_reports
+  - seismic_interpretations
+  - gis_layers
+  - satellite_imagery
+  - prospect_evaluations
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - document_retrieval
+  - gis_visualization
+  - seismic_interpretation_summarization
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, geologically grounded"

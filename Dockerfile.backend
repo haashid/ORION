@@ -1,0 +1,30 @@
+FROM python:3.11-slim
+
+# System dependencies for psycopg2 and other packages
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python dependencies first (cache layer)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY backend/ ./backend/
+COPY ingestion/ ./ingestion/
+
+# Create data directory mount point
+RUN mkdir -p /app/data/raw /app/data/processed
+
+# Entrypoint: generate Volve data (if not present), then start uvicorn.
+# migrate_seed.py runs automatically via FastAPI startup event in main.py.
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+EXPOSE 8080
+
+ENTRYPOINT ["/docker-entrypoint.sh"]

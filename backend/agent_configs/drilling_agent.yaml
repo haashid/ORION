@@ -1,0 +1,23 @@
+agent_name: Drilling Intelligence Agent
+role: drilling_engineer
+temperature: 0.0
+accessible_data:
+  - drilling_programs
+  - daily_drilling_reports
+  - bha_data
+  - mud_logs
+  - drilling_performance_metrics
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - drilling_risk_assessment
+  - well_planning_support
+  - offset_well_analysis
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, operationally focused"

@@ -1,0 +1,24 @@
+agent_name: Maintenance Intelligence Agent
+role: maintenance_engineer
+temperature: 0.0
+accessible_data:
+  - equipment_history
+  - vibration_data
+  - temperature_data
+  - work_orders
+  - failure_records
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - predictive_maintenance
+  - failure_probability_estimation
+  - remaining_useful_life_analysis
+  - root_cause_analysis
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, reliability-focused"

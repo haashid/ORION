@@ -1,0 +1,58 @@
+import chromadb
+from chromadb.config import Settings
+import os
+
+# Initialize ChromaDB client. 
+# We assume it runs locally at CHROMADB_HOST or default to localhost:8000
+CHROMA_HOST = os.environ.get("CHROMADB_HOST", "127.0.0.1")
+CHROMA_PORT = int(os.environ.get("CHROMADB_PORT", 8000))
+
+try:
+    client = chromadb.HttpClient(host=CHROMA_HOST, port=CHROMA_PORT)
+    # We use a default embedding function or rely on Chroma's default.
+    # bge-small-en-v1.5 should be used by the ingestion script. We just retrieve here.
+    collection = client.get_or_create_collection(name="orion_docs")
+except Exception as e:
+    client = None
+    collection = None
+    print(f"Warning: Could not connect to ChromaDB: {e}")
+
+def retrieve_scoped_context(question: str, accessible_data: list, n_results: int = 5, return_documents: bool = False):
+    """
+    Retrieve documents from ChromaDB, strictly scoped to the accessible_data list (RBAC).
+    """
+    if not collection:
+        return "" if not return_documents else []
+        
+    if not accessible_data:
+        # If the role has no accessible data, they get nothing.
+        return "" if not return_documents else []
+
+    try:
+        # ChromaDB requires a metadata filter.
+        # We filter on `doc_type` belonging to the agent's `accessible_data`.
+        if len(accessible_data) == 1:
+            where_filter = {"doc_type": accessible_data[0]}
+        else:
+            where_filter = {"doc_type": {"$in": accessible_data}}
+            
+        results = collection.query(
+            query_texts=[question],
+            n_results=n_results,
+            where=where_filter
+        )
+        
+        documents = results.get('documents', [[]])[0]
+        metadatas = results.get('metadatas', [[]])[0]
+        
+        if return_documents:
+            # Reconstruct list of dicts for semantic search endpoint
+            out = []
+            for doc, meta in zip(documents, metadatas):
+                out.append({"text": doc, "metadata": meta})
+            return out
+            
+        return "\n\n".join(documents)
+    except Exception as e:
+        print(f"Error querying ChromaDB: {e}")
+        return "" if not return_documents else []

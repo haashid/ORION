@@ -1,0 +1,24 @@
+agent_name: Production Intelligence Agent
+role: production_engineer
+temperature: 0.0
+accessible_data:
+  - scada_extracts
+  - production_rates
+  - flow_measurements
+  - well_performance_history
+  - lessons_learned
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - production_optimization
+  - decline_curve_analysis
+  - well_performance_monitoring
+  - production_forecasting
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, physics-validated, engineering-focused"

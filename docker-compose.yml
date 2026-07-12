@@ -1,0 +1,130 @@
+version: "3.9"
+
+services:
+  # ──────────────── PostgreSQL ───────────────────────────────────────────────
+  postgres:
+    image: postgres:16
+    container_name: orion-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: orion
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: orion_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orion -d orion"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────── ChromaDB ─────────────────────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:0.5.0
+    container_name: orion-chromadb
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb_data:/chroma/chroma
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ──────────────── Ollama ───────────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama
+    container_name: orion-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      # DEMO_MODE=0: OLLAMA_MAX_LOADED_MODELS=1 (memory-conservative, 59s swap between languages)
+      # DEMO_MODE=1: Change to 2 here to pre-load both models simultaneously (~9.5GB RAM)
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_KEEP_ALIVE=5m
+    volumes:
+      - ollama_models:/root/.ollama
+    # GPU support (uncomment if NVIDIA GPU available):
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ──────────────── Backend (FastAPI) ───────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: orion-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+      ollama:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: "postgresql://orion:orion_dev@postgres:5432/orion"
+      CHROMADB_HOST: "chromadb"
+      CHROMADB_PORT: "8000"
+      OLLAMA_HOST: "http://ollama:11434"
+      JWT_SECRET_KEY: "dev-only-change-in-real-deployment"
+      LOG_LEVEL: "INFO"
+      # Phase 4: Voice Copilot demo-mode toggle.
+      # Set to "1" to pre-load both Llama3+Aya simultaneously (higher RAM, no 59s swap).
+      # Set to "0" (default) for memory-conservative single-model mode.
+      ORION_DEMO_MODE: "0"
+    volumes:
+      # Mount data directory so ingestion scripts can read raw files
+      - ./data:/app/data
+      # Mount Piper voice models into the container
+      - ./backend/voice_models:/app/backend/voice_models
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ──────────────── Frontend (Next.js) ──────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: orion-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8080"
+
+volumes:
+  postgres_data:
+  chromadb_data:
+  ollama_models:

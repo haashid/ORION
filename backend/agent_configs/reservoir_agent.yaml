@@ -1,0 +1,26 @@
+agent_name: Reservoir Intelligence Agent
+role: reservoir_engineer
+temperature: 0.0
+accessible_data:
+  - well_logs
+  - production_history
+  - core_analysis
+  - reservoir_reports
+  - drone_findings
+  - lessons_learned
+restricted_data:
+  - hr_documents
+  - financial_records
+  - legal_contracts
+available_tools:
+  - arps_decline_analysis
+  - material_balance
+  - monte_carlo_simulation
+  - reservoir_forecasting
+  - physics_validation
+interaction_modes:
+  - investigation
+  - voice_copilot
+  - command_center
+  - mission_control
+response_style: "deterministic, evidence-backed, physics-validated, engineering-focused"
