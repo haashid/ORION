@@ -1,8 +1,8 @@
 # 🌌 ORION: Cognitive Subsurface AI System
 
-> **ORION** is an advanced, multi-agent AI system designed for the Oil & Gas industry. It leverages autonomous AI agents, Local LLMs, and multimodal reasoning to assist engineers in reservoir management, production optimization, and drilling operations.
+> **ORION** is an advanced, multimodal GenAI platform designed for the Oil & Gas industry. It leverages autonomous AI agents, Local LLMs, and multimodal reasoning to assist engineers in reservoir management, production optimization, and drilling operations.
 
-![Orion Banner](frontend/public/images/logo.png) <!-- Update with actual banner -->
+![Orion Banner](frontend/public/banner.png)
 
 ---
 
