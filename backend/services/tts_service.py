@@ -67,7 +67,7 @@ def synthesize(text: str, language: str, output_path: str) -> str:
     voice = _get_voice(language)
 
     with wave.open(output_path, "wb") as wav_file:
-        voice.synthesize(text, wav_file)
+        voice.synthesize_wav(text, wav_file)
 
     size = os.path.getsize(output_path)
     log.info("TTS synthesized %d bytes -> %s", size, output_path)

@@ -1,113 +1,95 @@
-<div align="center">
-  <img src="https://via.placeholder.com/150/0f172a/6366f1?text=ORION" alt="ORION Logo" width="120" height="120" style="border-radius: 20px;" />
-  <h1 align="center">ORION</h1>
-  <p align="center"><strong>Engineering Decision Intelligence & Copilot for Energy Assets</strong></p>
-  
-  <p align="center">
-    <a href="#features">Features</a> •
-    <a href="#architecture">Architecture</a> •
-    <a href="#quickstart">Quickstart</a> •
-    <a href="#tech-stack">Tech Stack</a>
-  </p>
-</div>
+# 🌌 ORION: Cognitive Subsurface AI System
+
+> **ORION** is an advanced, multi-agent AI system designed for the Oil & Gas industry. It leverages autonomous AI agents, Local LLMs, and multimodal reasoning to assist engineers in reservoir management, production optimization, and drilling operations.
+
+![Orion Banner](frontend/public/images/logo.png) <!-- Update with actual banner -->
 
 ---
 
-## 🌌 Overview
+## 🌟 Key Features
 
-**ORION** is an advanced, hardware-aware agentic intelligence platform designed for reservoir engineers, production engineers, and asset managers. Built to operate securely with sensitive enterprise data, ORION combines **Agentic Retrieval-Augmented Generation (RAG)**, **Physics-Aware Reasoning**, and a **Voice Copilot** to investigate declining production, search enterprise vault documents, and provide real-time spatial context.
-
-It runs locally with local LLMs (Llama 3 8B Instruct / Aya 8B) to ensure **zero data exfiltration**.
-
----
-
-## ✨ Core Capabilities
-
-### 🔬 Agentic Investigation Mode
-A multi-step reasoning pipeline that performs automated root-cause analysis:
-- Identifies the engineering domain.
-- Retrieves well logs, production history, and drone findings.
-- Runs physics validations to prevent LLM hallucinations (P10/P50/P90 calculations).
-- Saves engineering insights as persistent "Lessons Learned" to the Enterprise Knowledge Vault (EKV).
-
-### 🎤 Voice Copilot (Bilingual)
-Push-to-talk capability with offline Speech-to-Text and Text-to-Speech:
-- Supports English and Arabic (`ORION_DEMO_MODE` configurable).
-- Fast cold-swap detection and warnings when moving between language models.
-- Powered by `faster-whisper` (STT) and `piper-tts` (TTS).
-
-### 🌍 Mission Control (CesiumJS)
-Spatial awareness for engineering assets:
-- Interactive 3D globe rendering production assets.
-- Real-time status tags for drone findings (e.g., *flare stack anomalies*, *corrosion*).
-- Auto-fly-to behavior when interacting with specific wells in the copilot.
-
-### 🛡️ Role-Based Access Control (RBAC)
-7 distinct engineering roles with precise data segregation:
-- Reservoir, Drilling, Production, Maintenance Engineers, HSE Officers, Asset Managers, and Executives.
-- JWT-authenticated secure endpoints.
+*   **🧠 Multi-Agent Risk Swarm**: Specialized AI agents (Reservoir, Drilling, Production, Maintenance) debate and investigate anomalies collaboratively.
+*   **🌍 Mission Control (CesiumJS)**: 3D global map visualizing active wells, drilling sites, and live telemetry data using Cesium.
+*   **🎙️ Voice Copilot**: Real-time voice interaction with the AI using local speech-to-text (**Faster Whisper**) and text-to-speech (**Piper TTS**).
+*   **🧊 3D Asset Viewer**: WebGL-based visualization (React Three Fiber) of wellheads, ESPs, pipelines, and tanks with contextual AI analysis.
+*   **📚 Personal Knowledge Vault**: Secure, role-based document RAG (Retrieval-Augmented Generation) using **ChromaDB**.
+*   **🔐 Role-Based Access Control (RBAC)**: Secure access tailored for Exploration Geologists, Reservoir Engineers, HSE Officers, and Executives.
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## 🏗️ Architecture
 
-**ORION** is fully containerized and consists of four main services:
+ORION is built with a modern, local-first AI stack:
 
-1. **Frontend (`orion-frontend`)**: Next.js 14, React, Recharts, CesiumJS.
-2. **Backend (`orion-backend`)**: FastAPI, SQLAlchemy, LangChain, FAISS / ChromaDB, `faster-whisper`.
-3. **Database (`orion-postgres`)**: PostgreSQL + pgvector for structured telemetry and RBAC.
-4. **Vector Store (`orion-chromadb`)**: ChromaDB for unstructured enterprise documents.
-5. **Local LLM (`orion-ollama`)**: Ollama serving Llama 3 8B and Aya 8B.
+### Frontend
+*   **Framework**: Next.js 14 (App Router)
+*   **Styling**: Pure CSS / CSS Modules / Framer Motion for premium, glassmorphic UI.
+*   **3D & Mapping**: CesiumJS (Geospatial), React Three Fiber (Asset Viewer)
+
+### Backend
+*   **API Framework**: FastAPI (Python)
+*   **AI Models**: Local inference via **Ollama** (Llama-3.1, LLaVA for vision).
+*   **Vector Database**: ChromaDB
+*   **Relational Database**: PostgreSQL
+*   **Speech**: Faster Whisper (STT) & Piper TTS (TTS)
 
 ---
 
-## 🚀 Quickstart
+## 🚀 Getting Started
 
 ### Prerequisites
-- Docker and Docker Compose (v2)
-- NVIDIA GPU (4GB+ VRAM recommended for Ollama and Whisper)
-- Node.js 18+ (for local frontend development)
+*   [Docker Desktop](https://www.docker.com/) (with WSL2 backend on Windows)
+*   Node.js 18+ (for local frontend development)
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/haashid/ORION.git
-cd ORION
-```
+### Running with Docker Compose
 
-### 2. Configure Environment
-Create a `.env` file in the root directory:
-```env
-POSTGRES_USER=orion
-POSTGRES_PASSWORD=orion_secret
-POSTGRES_DB=orion
-JWT_SECRET=super_secret_jwt_key
-ORION_DEMO_MODE=1
-```
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/haashid/ORION.git
+   cd ORION
+   ```
 
-### 3. Start the Stack
-```bash
-docker-compose up -d --build
-```
-This will:
-- Boot up Postgres, ChromaDB, and Ollama.
-- Pull the necessary Llama 3 and Aya models.
-- Automatically ingest the sample **Equinor Volve Field** data (LAS logs, production CSVs).
-- Start the FastAPI backend and Next.js frontend.
+2. **Start the backend infrastructure**:
+   ```bash
+   docker compose up -d --build
+   ```
+   This spins up:
+   *   `orion-backend` (FastAPI)
+   *   `orion-postgres` (Database)
+   *   `orion-chromadb` (Vector Store)
+   *   `orion-ollama` (Local LLM Server)
 
-### 4. Access the Application
-- **Command Center UI**: [http://localhost:3000](http://localhost:3000)
-- **API Documentation**: [http://localhost:8080/docs](http://localhost:8080/docs)
+3. **Pull Local Models (First-time setup)**:
+   ```bash
+   docker exec -it orion-ollama ollama pull llama-3.1-8b-instant
+   # (Optional) pull other models if needed
+   ```
 
----
+4. **Start the Frontend**:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-## 📊 Dataset: Equinor Volve
-ORION is seeded with open-source data from the Equinor Volve Field, including:
-- Daily Production Rates (Oil, Gas, Water Cut).
-- Well Logs (LAS format).
-- Synthesized drone findings and unstructured PDF well reports.
+5. **Access the Application**:
+   Navigate to `http://localhost:3000` in your browser. 
+   *Default Admin login: `orion_admin` / `orion_admin_pass`*
 
 ---
 
-<div align="center">
-  <p>Built with 🩵 by the Antigravity Team.</p>
-</div>
+## 📂 Project Structure
+
+```text
+ORION/
+├── backend/            # FastAPI backend, Agents, DB models, AI logic
+├── frontend/           # Next.js frontend, UI components, Cesium/Three.js
+├── ingestion/          # Data pipelines for LAS files, Production CSVs, PDFs
+├── data/               # Raw and processed datasets (Volve Field data)
+└── docker-compose.yml  # Infrastructure orchestration
+```
+
+---
+
+## 📜 License
+This project is proprietary and confidential. Unauthorized copying, distribution, or use is strictly prohibited.

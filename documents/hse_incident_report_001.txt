@@ -1,0 +1,7 @@
+HSE INCIDENT REPORT
+Incident ID: INC-2023-089
+Location: Platform Alpha
+
+Description: Minor H2S gas leak detected near the separator unit during routine maintenance. Personal H2S monitors triggered at 10ppm. Area immediately evacuated.
+Root Cause: Degraded O-ring seal on flange V-102.
+Action Taken: Seal replaced. Area ventilated and declared safe. Review of maintenance schedule recommended.

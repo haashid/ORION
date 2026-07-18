@@ -9,21 +9,28 @@
     "start": "next start"
   },
   "dependencies": {
+    "@radix-ui/react-select": "^2.3.3",
+    "@radix-ui/react-tooltip": "^1.2.12",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "framer-motion": "^12.42.2",
+    "lucide-react": "^1.24.0",
+    "maplibre-gl": "^5.24.0",
     "next": "14.2.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "tailwindcss": "3.4.3",
+    "react-map-gl": "^8.1.1",
     "recharts": "2.12.7",
-    "cesium": "1.117.0",
-    "three": "0.164.1",
-    "@react-three/fiber": "8.16.8"
+    "tailwindcss": "3.4.3",
+    "three": "^0.185.1",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@types/node": "20.12.12",
     "@types/react": "18.3.3",
-    "@types/three": "0.164.0",
-    "typescript": "5.4.5",
+    "@types/three": "^0.164.0",
+    "autoprefixer": "10.4.19",
     "postcss": "8.4.38",
-    "autoprefixer": "10.4.19"
+    "typescript": "5.4.5"
   }
 }

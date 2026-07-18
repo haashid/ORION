@@ -15,25 +15,28 @@ def get_token(role: str, is_admin: bool):
     return create_token(username="testuser", role_name=role, is_admin=is_admin)
 
 @pytest.fixture
-def mock_ollama():
-    with patch('backend.services.llm_service.ollama.chat') as mock_chat:
-        mock_chat.return_value = {"message": {"content": "Mocked response."}}
-        yield mock_chat
+def mock_ollama(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "")
+    with patch('backend.services.llm_service.requests.post') as mock_post:
+        mock_resp = MagicMock()
+        mock_resp.json.return_value = {"message": {"content": "Mocked response."}}
+        mock_post.return_value = mock_resp
+        yield mock_post
 
 def test_bilingual_routing_english(mock_ollama):
     token = get_token("reservoir_engineer", False)
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "What is the decline rate?"})
+                           data={"question": "What is the decline rate?"})
     
     assert response.status_code == 200
-    assert response.json()["model_used"] == "llama3:8b-instruct"
+    assert response.json()["model_used"] == "qwen2.5-coder:7b"
 
 def test_bilingual_routing_arabic(mock_ollama):
     token = get_token("reservoir_engineer", False)
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "ما هو معدل التراجع؟"})
+                           data={"question": "ما هو معدل التراجع؟"})
     
     assert response.status_code == 200
     assert response.json()["model_used"] == "aya:8b"
@@ -42,7 +45,7 @@ def test_admin_model_override(mock_ollama):
     token = get_token("reservoir_engineer", True)
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "What is the decline rate?", "model_override": "gpt-4"})
+                           data={"question": "What is the decline rate?", "model_override": "gpt-4"})
     
     assert response.status_code == 200
     assert response.json()["model_used"] == "gpt-4"
@@ -51,11 +54,11 @@ def test_non_admin_model_override_ignored(mock_ollama):
     token = get_token("reservoir_engineer", False)
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "What is the decline rate?", "model_override": "gpt-4"})
+                           data={"question": "What is the decline rate?", "model_override": "gpt-4"})
     
     assert response.status_code == 200
     # Should ignore gpt-4 and fallback to default English model
-    assert response.json()["model_used"] == "llama3:8b-instruct"
+    assert response.json()["model_used"] == "qwen2.5-coder:7b"
 
 import time
 
@@ -70,7 +73,7 @@ def test_live_ollama_routing_arabic():
     start_time = time.time()
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "ما هو إنتاج النفط في حقل فولفي؟", "well_id": "15/9-F-4"})
+                           data={"question": "ما هو إنتاج النفط في حقل فولفي؟", "well_id": "15/9-F-4"})
     latency = time.time() - start_time
     print(f"\n[Aya-8B] Live latency: {latency:.2f} seconds")
     
@@ -97,7 +100,7 @@ def test_live_ollama_routing_english():
     start_time = time.time()
     response = client.post("/api/v1/ask", 
                            headers={"Authorization": f"Bearer {token}"},
-                           json={"question": "What is the oil production rate?", "well_id": "15/9-F-4"})
+                           data={"question": "What is the oil production rate?", "well_id": "15/9-F-4"})
     latency = time.time() - start_time
     print(f"\n[Llama3:8B-Instruct] Live latency: {latency:.2f} seconds")
     

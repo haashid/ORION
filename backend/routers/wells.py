@@ -16,7 +16,7 @@ async def get_wells(current_user: dict = Depends(get_current_user_role)):
     wells = session.query(Well).all()
     session.close()
     
-    return [
+    wells_list = [
         {
             "well_id": w.well_id,
             "field_name": w.field_name,
@@ -27,3 +27,4 @@ async def get_wells(current_user: dict = Depends(get_current_user_role)):
             "notes": w.notes
         } for w in wells
     ]
+    return {"wells": wells_list}

@@ -50,7 +50,7 @@ EXPECTED_STEP_ORDER = [
     "loading_well_logs",
     "reviewing_drone_inspection_images",
 ]
-EXPECTED_LAST_STEP = "recommendation_ready"
+EXPECTED_LAST_STEP = "persisted"
 
 
 def _mock_investigation_services(m):
@@ -81,10 +81,9 @@ def test_investigate_sse_events_in_order():
     token = create_token("res_eng", "reservoir_engineer", False)
     with pytest.MonkeyPatch.context() as m:
         _mock_investigation_services(m)
-        response = client.get(
-            "/api/v1/investigate",
-            params={"question": "Why is production declining?", "well_id": "15/9-F-5"},
-            headers={"Authorization": f"Bearer {token}"},
+        response = client.post(
+            f"/api/v1/investigate?token={token}",
+            data={"question": "Why is production declining?", "well_id": "15/9-F-5"},
         )
     assert response.status_code == 200, response.text
 
@@ -101,13 +100,13 @@ def test_investigate_sse_events_in_order():
             if EXPECTED_STEP_ORDER.index(expected_step) > 0:
                 assert steps.index(prev) < idx, f"{prev} should come before {expected_step}"
 
-    # Last event must be recommendation_ready
+    # Final event must be persisted
     assert steps[-1] == EXPECTED_LAST_STEP, f"Last step was {steps[-1]!r}, expected {EXPECTED_LAST_STEP!r}"
 
-    # Final event must carry answer_text
-    final_event = events[-1]
-    assert "answer_text" in final_event
-    assert final_event["answer_text"] is not None
+    # The recommendation_ready event must carry answer_text
+    rec_event = next(e for e in events if e["step"] == "recommendation_ready")
+    assert "answer_text" in rec_event
+    assert rec_event["answer_text"] is not None
 
 
 def test_investigate_writes_lessons_learned():
@@ -126,10 +125,9 @@ def test_investigate_writes_lessons_learned():
         import backend.services.investigation_service as inv_svc
         m.setattr(inv_svc, "write_lessons_learned", lambda **kw: written.append(kw))
 
-        client.get(
-            "/api/v1/investigate",
-            params={"question": "Decline analysis", "well_id": "15/9-F-5"},
-            headers={"Authorization": f"Bearer {token}"},
+        client.post(
+            f"/api/v1/investigate?token={token}",
+            data={"question": "Decline analysis", "well_id": "15/9-F-5"},
         )
 
     assert len(written) >= 1, "write_lessons_learned was never called"
@@ -141,11 +139,11 @@ def test_investigate_writes_lessons_learned():
 
 def test_investigate_unauthenticated():
     """No token → 403."""
-    response = client.get(
+    response = client.post(
         "/api/v1/investigate",
-        params={"question": "test", "well_id": "15/9-F-5"},
+        data={"question": "test", "well_id": "15/9-F-5"},
     )
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 
 # ─────────────────────────────────────────────────────────────────────────────

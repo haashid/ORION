@@ -6,7 +6,7 @@ from backend.auth.jwt_handler import create_token
 client = TestClient(app)
 
 def test_ask_endpoint_no_token():
-    response = client.post("/api/v1/ask", json={"question": "Test"})
+    response = client.post("/api/v1/ask", data={"question": "Test"})
     assert response.status_code == 403 # Missing credentials
 
 def test_ask_endpoint_with_token():
@@ -19,7 +19,7 @@ def test_ask_endpoint_with_token():
         
         response = client.post(
             "/api/v1/ask",
-            json={"question": "Test"},
+            data={"question": "Test"},
             headers={"Authorization": f"Bearer {token}"}
         )
         assert response.status_code == 200
@@ -54,7 +54,7 @@ def test_ask_fabricated_well_id():
 
         response = client.post(
             "/api/v1/ask",
-            json={"question": "Test", "well_id": "Fake-Well-99"},
+            data={"question": "Test", "well_id": "Fake-Well-99"},
             headers={"Authorization": f"Bearer {token}"}
         )
         

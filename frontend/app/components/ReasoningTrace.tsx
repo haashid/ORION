@@ -2,42 +2,40 @@
 
 import React from 'react';
 import { useInvestigation } from './InvestigationContext';
-
-const VERDICT_COLORS: Record<string, string> = {
-  validated: '#22c55e',
-  corrected: '#f59e0b',
-  flagged: '#ef4444',
-};
-
-const VERDICT_BG: Record<string, string> = {
-  validated: 'rgba(34,197,94,0.1)',
-  corrected: 'rgba(245,158,11,0.1)',
-  flagged: 'rgba(239,68,68,0.1)',
-};
+import StrataEmptyState from './StrataEmptyState';
+import VerdictBadge, { getVerdictMeta } from './VerdictBadge';
 
 export default function ReasoningTrace() {
   const { state } = useInvestigation();
 
   if (!state.answerText && !state.isRunning) {
     return (
-      <div style={styles.empty}>
-        <div style={styles.emptyIcon}>🧠</div>
-        <p style={styles.emptyText}>Reasoning trace will appear here during an investigation</p>
-      </div>
+      <StrataEmptyState
+        accent="Reasoning trace"
+        title="Awaiting investigation"
+        body="Run a well investigation to see retrieval, physics validation, and final assessment evidence here."
+      />
     );
   }
 
   const status = (state.verdict?.status as string) || null;
+  const verdictMeta = getVerdictMeta(status);
 
   return (
-    <div style={styles.container}>
+    <div className="telemetry-panel" style={styles.container}>
       <div style={styles.header}>
-        <span style={styles.headerTitle}>Reasoning Trace</span>
-        {state.modelUsed && (
-          <span style={styles.modelBadge}>
-            {state.modelUsed.includes('aya') || state.modelUsed.includes('llama') ? '🤖 ' : ''}{state.modelUsed}
-          </span>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={styles.headerTitle}>Reasoning Trace</span>
+          {state.modelUsed && (
+            <span style={styles.modelBadge}>
+              {state.modelUsed.includes('aya') || state.modelUsed.includes('llama') ? '🤖 ' : ''}{state.modelUsed}
+            </span>
+          )}
+        </div>
+        <div style={styles.panelActions}>
+          <button className="action-btn" data-tooltip="Export Trace">📥</button>
+          <button className="action-btn" data-tooltip="Fullscreen">⛶</button>
+        </div>
       </div>
 
       {state.question && (
@@ -57,11 +55,9 @@ export default function ReasoningTrace() {
       )}
 
       {status && (
-        <div style={{ ...styles.verdictBox, background: VERDICT_BG[status] || 'transparent', borderColor: VERDICT_COLORS[status] || '#64748b' }}>
+        <div style={{ ...styles.verdictBox, background: verdictMeta.bg, borderColor: verdictMeta.border }}>
           <div style={styles.verdictHeader}>
-            <span style={{ ...styles.verdictBadge, background: VERDICT_COLORS[status] || '#64748b' }}>
-              {status.toUpperCase()}
-            </span>
+            <VerdictBadge status={status} />
             <span style={styles.verdictLabel}>Physics Validation</span>
           </div>
           {state.verdict?.explanation && (
@@ -91,9 +87,9 @@ export default function ReasoningTrace() {
 
 function PhysicsStat({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
   return (
-    <div style={{ ...styles.statBox, background: highlight ? 'rgba(99,102,241,0.15)' : 'rgba(15,23,42,0.4)', border: highlight ? '1px solid rgba(99,102,241,0.4)' : '1px solid rgba(51,65,85,0.4)' }}>
-      <span style={{ ...styles.statLabel, color: highlight ? '#a5b4fc' : '#64748b' }}>{label}</span>
-      <span style={{ ...styles.statValue, color: highlight ? '#e2e8f0' : '#94a3b8' }}>
+    <div style={{ ...styles.statBox, background: highlight ? 'rgba(63,168,163,0.13)' : 'rgba(15,19,22,0.58)', border: highlight ? '1px solid rgba(63,168,163,0.38)' : '1px solid rgba(232,236,238,0.08)' }}>
+      <span style={{ ...styles.statLabel, color: highlight ? '#75c7c2' : 'var(--orion-text-muted)' }}>{label}</span>
+      <span style={{ ...styles.statValue, color: highlight ? 'var(--orion-text-primary)' : 'var(--orion-text-secondary)' }}>
         {typeof value === 'number' ? value.toFixed(1) : '—'} bbl/d
       </span>
     </div>
@@ -102,28 +98,29 @@ function PhysicsStat({ label, value, highlight }: { label: string; value: number
 
 const styles: Record<string, React.CSSProperties> = {
   container: { display: 'flex', flexDirection: 'column', gap: 12, height: '100%', overflowY: 'auto' },
-  header: { display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 },
-  headerTitle: { fontWeight: 700, fontSize: 13, color: '#e2e8f0', textTransform: 'uppercase', letterSpacing: 1 },
-  modelBadge: { fontSize: 11, background: 'rgba(51,65,85,0.6)', color: '#94a3b8', borderRadius: 4, padding: '2px 8px', fontFamily: 'monospace' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 },
+  headerTitle: { fontWeight: 700, fontSize: 13, color: 'var(--orion-text-primary)', textTransform: 'uppercase', letterSpacing: 1 },
+  modelBadge: { fontSize: 11, background: 'var(--orion-border)', color: 'var(--orion-text-secondary)', borderRadius: 4, padding: '2px 8px', fontFamily: 'var(--orion-font-mono)' },
+  panelActions: { display: 'flex', gap: 4 },
   empty: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 12, opacity: 0.5 },
   emptyIcon: { fontSize: 36 },
-  emptyText: { color: '#94a3b8', fontSize: 13, textAlign: 'center' },
-  questionBox: { background: 'rgba(99,102,241,0.08)', borderRadius: 8, padding: '10px 14px' },
-  label: { fontSize: 10, fontWeight: 700, color: '#64748b', letterSpacing: 1 },
-  questionText: { margin: '4px 0', color: '#cbd5e1', fontSize: 13 },
+  emptyText: { color: 'var(--orion-text-secondary)', fontSize: 13, textAlign: 'center' },
+  questionBox: { background: 'var(--orion-indigo-dim)', borderRadius: 8, padding: '10px 14px' },
+  label: { fontSize: 10, fontWeight: 700, color: 'var(--orion-text-muted)', letterSpacing: 1 },
+  questionText: { margin: '4px 0', color: 'var(--orion-text-primary)', fontSize: 13 },
   thinkingBox: { display: 'flex', alignItems: 'center', gap: 6, padding: '8px 0' },
-  thinkingDot: { width: 6, height: 6, borderRadius: '50%', background: '#6366f1', animation: 'pulse 1s infinite' },
-  thinkingText: { color: '#64748b', fontSize: 13 },
+  thinkingDot: { width: 6, height: 6, borderRadius: '50%', background: 'var(--orion-indigo)', animation: 'pulse 1s infinite' },
+  thinkingText: { color: 'var(--orion-text-muted)', fontSize: 13 },
   verdictBox: { borderRadius: 8, border: '1px solid', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 },
   verdictHeader: { display: 'flex', alignItems: 'center', gap: 10 },
   verdictBadge: { fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 4, padding: '3px 10px' },
-  verdictLabel: { fontSize: 12, color: '#94a3b8' },
-  verdictExplanation: { margin: 0, fontSize: 12, color: '#cbd5e1', lineHeight: 1.5 },
+  verdictLabel: { fontSize: 12, color: 'var(--orion-text-secondary)' },
+  verdictExplanation: { margin: 0, fontSize: 12, color: 'var(--orion-text-primary)', lineHeight: 1.5 },
   physicsRow: { display: 'flex', gap: 8 },
   statBox: { flex: 1, borderRadius: 6, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 2 },
   statLabel: { fontSize: 10, fontWeight: 700, letterSpacing: 1 },
-  statValue: { fontSize: 12, fontFamily: 'monospace' },
+  statValue: { fontSize: 12, fontFamily: 'var(--orion-font-mono)' },
   answerBox: { display: 'flex', flexDirection: 'column', gap: 6, flex: 1 },
-  answerScroll: { flex: 1, overflowY: 'auto', background: 'rgba(15,23,42,0.4)', borderRadius: 8, padding: '12px 14px' },
-  answerText: { margin: 0, color: '#e2e8f0', fontSize: 13, lineHeight: 1.7, whiteSpace: 'pre-wrap' },
+  answerScroll: { flex: 1, overflowY: 'auto', background: 'var(--orion-bg-input)', borderRadius: 8, padding: '12px 14px' },
+  answerText: { margin: 0, color: 'var(--orion-text-primary)', fontSize: 13, lineHeight: 1.7, whiteSpace: 'pre-wrap' },
 };

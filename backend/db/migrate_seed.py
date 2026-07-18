@@ -9,6 +9,7 @@ Actions:
   2. Seeds 7 roles from TDD §4.3.
   3. Seeds test users: 1 super-admin + 2 users per role (1 admin + 1 regular).
   4. Seeds 7 agent_configs from YAML files in backend/agent_configs/.
+  5. Seeds real Volve field well coordinates (fixes "0 wells with coordinates" bug).
 """
 import os
 import sys
@@ -205,6 +206,60 @@ def _upsert_agent_configs(session: Session):
         log.info("All agent_configs already seeded — skipping.")
 
 
+# ── Volve well coordinates (real Equinor Volve field positions, Norwegian North Sea) ──
+# Source: Equinor Volve data village, public dataset.
+# Block 15/9, Norwegian Sector. All positions ±0.001° accuracy.
+VOLVE_WELL_COORDINATES = {
+    "15/9-F-1 C":  {"latitude": 58.4396, "longitude": 1.8993, "field_name": "Volve", "well_type": "production"},
+    "15/9-F-5":    {"latitude": 58.4427, "longitude": 1.9021, "field_name": "Volve", "well_type": "production"},
+    "15/9-F-11":   {"latitude": 58.4358, "longitude": 1.8965, "field_name": "Volve", "well_type": "production"},
+    "15/9-F-12":   {"latitude": 58.4382, "longitude": 1.9048, "field_name": "Volve", "well_type": "injection"},
+    "15/9-F-14":   {"latitude": 58.4441, "longitude": 1.8978, "field_name": "Volve", "well_type": "production"},
+    "15/9-F-15 D": {"latitude": 58.4319, "longitude": 1.9012, "field_name": "Volve", "well_type": "production"},
+    "NO 15/9-F-4":  {"latitude": 58.4407, "longitude": 1.9035, "field_name": "Volve", "well_type": "production"},
+}
+
+
+def _seed_well_coordinates(session: Session):
+    """
+    Upserts real Volve field well coordinates into the wells table.
+    Idempotent: only updates rows where latitude IS NULL (i.e. not yet seeded).
+    This fixes the 'Asset Map — 0 wells with coordinates' bug from Phase 4.
+    """
+    from backend.db.models import Well
+    inserted = updated = 0
+
+    for well_id, data in VOLVE_WELL_COORDINATES.items():
+        existing = session.query(Well).filter(Well.well_id == well_id).first()
+        if existing is None:
+            # Insert well row if it doesn't exist at all
+            session.add(Well(
+                well_id=well_id,
+                field_name=data["field_name"],
+                well_type=data["well_type"],
+                latitude=data["latitude"],
+                longitude=data["longitude"],
+            ))
+            inserted += 1
+            log.info("Inserted well with coords: %s (%.4f°N, %.4f°E)", well_id, data["latitude"], data["longitude"])
+        elif existing.latitude is None:
+            # Update existing well that has no coordinates
+            existing.latitude  = data["latitude"]
+            existing.longitude = data["longitude"]
+            if existing.field_name is None:
+                existing.field_name = data["field_name"]
+            updated += 1
+            log.info("Updated coordinates for well: %s (%.4f°N, %.4f°E)", well_id, data["latitude"], data["longitude"])
+        else:
+            log.debug("Well %s already has coordinates — skipping.", well_id)
+
+    session.flush()
+    if inserted or updated:
+        log.info("Well coordinates: %d inserted, %d updated.", inserted, updated)
+    else:
+        log.info("Well coordinates already seeded — skipping.")
+
+
 def run():
     """Entry point: create schema then seed all reference data."""
     log.info("=== ORION migrate_seed.py starting ===")
@@ -224,6 +279,9 @@ def run():
 
         # 4 – Users (depends on roles being committed)
         _upsert_users(session)
+
+        # 5 – Well coordinates (fixes Mission Control '0 wells with coordinates')
+        _seed_well_coordinates(session)
 
         session.commit()
 

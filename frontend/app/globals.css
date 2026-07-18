@@ -1,0 +1,590 @@
+/* =========================================================================
+   ORION — Strata Design System
+   Global CSS: tokens, resets, typography, animations
+   ========================================================================= */
+
+/* ── Google Fonts import ──────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Tajawal:wght@400;500;700&display=swap');
+
+/* ── Strata Design Tokens ─────────────────────────────────────────────────── */
+:root {
+  /* Color Palette - Forest Green */
+  --orion-midnight:      #051f20;
+  --orion-slate:         #0b2b26;
+  --orion-slate-700:     #0d332d;
+  --orion-slate-600:     #163832;
+  --orion-slate-500:     #1b433c;
+  --orion-slate-400:     #235347;
+  --orion-slate-300:     #3a7c6e;
+  --orion-slate-200:     #8eb69b;
+  --orion-slate-100:     #daf1de;
+
+  /* Brand */
+  --orion-indigo:        #8eb69b;
+  --orion-indigo-light:  #a6c8b1;
+  --orion-indigo-dim:    rgba(142, 182, 155, 0.13);
+  --orion-indigo-border: rgba(142, 182, 155, 0.34);
+
+  /* Semantic */
+  --orion-green:         #8eb69b;
+  --orion-green-dim:     rgba(142, 182, 155, 0.12);
+  --orion-amber:         #f59e0b;
+  --orion-amber-dim:     rgba(245, 158, 11, 0.12);
+  --orion-red:           #e4572e;
+  --orion-red-dim:       rgba(228, 87, 46, 0.12);
+  --orion-flagged:       #e4572e;
+  --orion-flagged-dim:   rgba(228, 87, 46, 0.12);
+
+  /* Borders */
+  --orion-border:        rgba(218, 241, 222, 0.08);
+  --orion-border-light:  rgba(218, 241, 222, 0.05);
+
+  /* Data Visualization Palette */
+  --orion-data-teal:     #2E9E8F;
+  --orion-data-blue:     #3E7CB1;
+  --orion-data-violet:   #7A5FBF;
+  --orion-data-gold:     #D9A441;
+  --orion-data-coral:    #E27D60;
+  --orion-data-slate:    #6B7A78;
+
+  /* Typography */
+  --orion-font-display:  'Inter', system-ui, sans-serif;
+  --orion-font-sans:     'Inter', system-ui, -apple-system, sans-serif;
+  --orion-font-mono:     'IBM Plex Mono', ui-monospace, monospace;
+  --orion-font-arabic:   'Tajawal', 'IBM Plex Sans Arabic', sans-serif;
+
+  /* Text */
+  --orion-text-primary:  #daf1de;
+  --orion-text-secondary: rgba(142, 182, 155, 0.6);
+  --orion-text-muted:    rgba(142, 182, 155, 0.55);
+
+  /* Backgrounds */
+  --orion-bg-app:        #163832;
+  --orion-bg-panel:      rgba(11, 43, 38, 0.65);
+  --orion-bg-input:      rgba(5, 31, 32, 0.80);
+  --orion-bg-card:       rgba(22, 56, 50, 0.55);
+  --orion-bg-nav:        rgba(11, 43, 38, 0.88);
+  --orion-bg-header:     rgba(11, 43, 38, 0.80);
+
+  /* Radii */
+  --orion-radius-sm:     4px;
+  --orion-radius:        8px;
+  --orion-radius-lg:     12px;
+  --orion-radius-xl:     16px;
+
+  /* Shadows */
+  --orion-shadow-sm:     0 1px 3px rgba(0,0,0,0.4);
+  --orion-shadow:        0 4px 16px rgba(0,0,0,0.5);
+  --orion-shadow-glow:   0 0 24px rgba(142, 182, 155, 0.22);
+
+  /* Hero texture gradient (used on landing + login) */
+  --orion-hero-gradient: linear-gradient(180deg, rgba(5,31,32,0.78) 0%, rgba(5,31,32,0.96) 100%),
+                         url('/assets/hero-strata-bg.png'),
+                         linear-gradient(180deg, #051f20 0%, #0b2b26 100%);
+
+  /* Dark mode glass */
+  --glass-bg:          rgba(11, 43, 38, 0.5);
+  --glass-bg-hover:    rgba(22, 56, 50, 0.6);
+  --glass-border-top:  rgba(218, 241, 222, 0.12);
+  --glass-border:      rgba(218, 241, 222, 0.08);
+  --glass-shadow:      0 8px 32px rgba(5, 31, 32, 0.35), inset 0 1px 0 rgba(218,241,222,0.1);
+  --glass-blur:        blur(20px);
+}
+
+[data-theme="light"] {
+  /* Color Palette - Lighter variants */
+  --orion-midnight:      #f4f9f5;
+  --orion-slate:         #e2eee6;
+  --orion-slate-700:     #d1e3d7;
+  --orion-slate-600:     #b8cfc1;
+  --orion-slate-500:     #a0bcab;
+  --orion-slate-400:     #83a693;
+  --orion-slate-300:     #5a8570;
+  --orion-slate-200:     #3a6350;
+  --orion-slate-100:     #1d3d2e;
+
+  /* Brand */
+  --orion-indigo:        #3a7c6e;
+  --orion-indigo-light:  #235347;
+  --orion-indigo-dim:    rgba(58, 124, 110, 0.13);
+  --orion-indigo-border: rgba(58, 124, 110, 0.34);
+
+  /* Semantic - slightly darker for contrast on light bg */
+  --orion-green:         #235347;
+  --orion-green-dim:     rgba(35, 83, 71, 0.12);
+  --orion-amber:         #d97706;
+  --orion-amber-dim:     rgba(217, 119, 6, 0.12);
+  --orion-red:           #dc2626;
+  --orion-red-dim:       rgba(220, 38, 38, 0.12);
+  --orion-flagged:       #dc2626;
+  --orion-flagged-dim:   rgba(220, 38, 38, 0.12);
+
+  /* Borders */
+  --orion-border:        rgba(11, 43, 38, 0.15);
+  --orion-border-light:  rgba(11, 43, 38, 0.08);
+
+  /* Text */
+  --orion-text-primary:  #051f20;
+  --orion-text-secondary: rgba(5, 31, 32, 0.7);
+  --orion-text-muted:    rgba(5, 31, 32, 0.55);
+
+  /* Backgrounds */
+  --orion-bg-app:        #b8cfc1;
+  --orion-bg-panel:      rgba(255, 255, 255, 0.85);
+  --orion-bg-input:      rgba(240, 245, 242, 0.80);
+  --orion-bg-card:       rgba(240, 245, 242, 0.55);
+  --orion-bg-nav:        rgba(255, 255, 255, 0.88);
+  --orion-bg-header:     rgba(255, 255, 255, 0.80);
+
+  /* Shadows */
+  --orion-shadow-glow:   0 0 24px rgba(58, 124, 110, 0.15);
+  --orion-shadow-sm:     0 1px 3px rgba(0,0,0,0.1);
+  --orion-shadow:        0 4px 16px rgba(0,0,0,0.1);
+
+  /* Hero texture gradient */
+  --orion-hero-gradient: linear-gradient(180deg, rgba(244,249,245,0.78) 0%, rgba(244,249,245,0.96) 100%),
+                         url('/assets/hero-strata-bg.png'),
+                         linear-gradient(180deg, #f4f9f5 0%, #e2eee6 100%);
+                         
+  --glass-bg:          rgba(255, 255, 255, 0.6);
+  --glass-bg-hover:    rgba(240, 245, 242, 0.7);
+  --glass-border-top:  rgba(11, 43, 38, 0.12);
+  --glass-border:      rgba(11, 43, 38, 0.08);
+  --glass-shadow:      0 8px 32px rgba(5, 31, 32, 0.08), inset 0 1px 0 rgba(255,255,255,0.5);
+}
+
+
+
+/* ── Reset ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[dir="rtl"] {
+  font-family: var(--orion-font-arabic);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--orion-midnight);
+  color: var(--orion-text-primary);
+  font-family: var(--orion-font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--orion-indigo-light);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--orion-text-primary);
+}
+
+h1, h2, h3 {
+  font-family: var(--orion-font-display);
+}
+
+button {
+  font-family: var(--orion-font-sans);
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: var(--orion-font-sans);
+  background: var(--orion-bg-input);
+  border: 1px solid var(--orion-border);
+  color: var(--orion-text-primary);
+  border-radius: var(--orion-radius-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--orion-indigo-border);
+}
+
+/* ── Typography helpers ───────────────────────────────────────────────────── */
+.orion-mono {
+  font-family: var(--orion-font-mono);
+}
+
+.orion-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--orion-text-muted);
+}
+
+/* ── Animations ───────────────────────────────────────────────────────────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes stagger-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+  50%       { box-shadow: 0 0 40px rgba(99,102,241,0.6); }
+}
+
+@keyframes recording-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(239,68,68,0.4); }
+  50%       { box-shadow: 0 0 50px rgba(239,68,68,0.8); }
+}
+
+@keyframes progress-bar-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+/* ── Stagger animation for investigation steps ────────────────────────────── */
+.stagger-item {
+  opacity: 0;
+  animation: stagger-in 0.3s ease forwards;
+}
+
+/* ── Hero texture background ─────────────────────────────────────────────── */
+.orion-hero-bg {
+  background: var(--orion-hero-gradient);
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.orion-hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(232,236,238,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,236,238,0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none;
+}
+
+/* ── Panel / Card base ───────────────────────────────────────────────────── */
+.orion-panel {
+  background: var(--orion-bg-panel);
+  backdrop-filter: var(--glass-blur, blur(18px));
+  -webkit-backdrop-filter: var(--glass-blur, blur(18px));
+  border: 1px solid var(--orion-border);
+  border-top-color: var(--glass-border-top, rgba(255,255,255,0.1));
+  border-radius: var(--orion-radius);
+  padding: 16px 20px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* ── Telemetry Panel ─────────────────────────────────────────────────────── */
+.telemetry-panel {
+  background: var(--orion-bg-panel);
+  border: 1px solid var(--orion-border);
+  border-radius: var(--orion-radius);
+  padding: 16px 20px;
+  position: relative;
+}
+.telemetry-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 24px;
+  height: 24px;
+  border-top: 1px solid var(--orion-indigo);
+  border-left: 1px solid var(--orion-indigo);
+  border-top-left-radius: var(--orion-radius);
+  pointer-events: none;
+}
+
+/* ── Verdict / badge colors ──────────────────────────────────────────────── */
+.verdict-validated { color: var(--orion-green); }
+.verdict-corrected  { color: var(--orion-amber); }
+.verdict-flagged    { color: var(--orion-flagged); }
+
+/* ── Scrollbar styling ───────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(51,65,85,0.8); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.5); }
+
+/* ── Coming Online state ─────────────────────────────────────────────────── */
+.coming-online-panel {
+  border-style: dashed !important;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* ── Utility classes ─────────────────────────────────────────────────────── */
+.orion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--orion-radius-sm);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.orion-btn-primary {
+  background: linear-gradient(135deg, var(--orion-slate-400), var(--orion-indigo));
+  color: #051F20;
+  box-shadow: 0 2px 8px rgba(142,182,155,0.22), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.orion-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(142,182,155,0.34), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.orion-btn-ghost {
+  background: var(--orion-bg-input);
+  color: var(--orion-text-secondary);
+  border: 1px solid var(--orion-slate-400);
+}
+.orion-btn-ghost:hover {
+  background: rgba(142,182,155,0.1);
+  color: var(--orion-text-primary);
+}
+.orion-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ── Panel Action Buttons ────────────────────────────────────────────────── */
+.action-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+.action-btn:hover {
+  color: var(--orion-indigo-light);
+  background: rgba(63, 168, 163, 0.1);
+}
+.action-btn:focus-visible {
+  outline: 2px solid var(--orion-indigo-light);
+  outline-offset: 2px;
+}
+
+/* ── Tooltips ────────────────────────────────────────────────────────────── */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 100;
+  border: 1px solid rgba(51, 65, 85, 0.6);
+  font-family: var(--orion-font-sans);
+}
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-8px);
+}
+
+/* =========================================================================
+   GLASSMORPHISM — Phase 7 Upgrade
+   Frosted glass treatment for cards, panels, modals.
+   Verdict badges are EXCLUDED (remain solid, high-contrast).
+   ========================================================================= */
+
+
+
+
+
+/* Glass utility class */
+.glass {
+  background:          var(--glass-bg);
+  backdrop-filter:     var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border:              1px solid var(--glass-border);
+  border-top-color:    var(--glass-border-top);
+  box-shadow:          var(--glass-shadow);
+}
+
+.glass:hover {
+  background: var(--glass-bg-hover);
+}
+
+/* Dashboard KPI card glass overlay */
+.orion-kpi-card {
+  background:          var(--glass-bg) !important;
+  backdrop-filter:     var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  border:              1px solid var(--glass-border) !important;
+  border-top-color:    var(--glass-border-top) !important;
+  box-shadow:          var(--glass-shadow) !important;
+  border-radius:       12px;
+  transition:          background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.orion-kpi-card:hover {
+  background: var(--glass-bg-hover) !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1) !important;
+  transform: translateY(-1px);
+}
+
+/* Panel glass (Vault browser, Investigation panels) */
+.orion-panel {
+  background:          var(--glass-bg);
+  backdrop-filter:     var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border:              1px solid var(--glass-border);
+  border-top-color:    var(--glass-border-top);
+  box-shadow:          var(--glass-shadow);
+  border-radius:       14px;
+}
+
+/* Modal glass */
+.orion-modal {
+  background:          var(--glass-bg, rgba(15,23,42,0.85));
+  backdrop-filter:     blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border:              1px solid var(--glass-border-top, rgba(255,255,255,0.08));
+  box-shadow:          0 24px 64px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+  border-radius:       16px;
+}
+
+/* Investigation brain panel */
+.investigation-brain-panel {
+  background:          rgba(14, 165, 233, 0.04);
+  backdrop-filter:     blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border:              1px solid rgba(14, 165, 233, 0.15);
+  border-top-color:    rgba(14, 165, 233, 0.25);
+  box-shadow:          0 0 40px rgba(14, 165, 233, 0.08), 0 8px 32px rgba(0,0,0,0.4);
+  border-radius:       14px;
+}
+
+/* ── Skeleton shimmer animation ───────────────────────────────────────────── */
+@keyframes skeletonShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Toast slide-in ───────────────────────────────────────────────────────── */
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* =========================================================================
+   RESPONSIVE — Phase 7 Tablet Pass (≥1024px desktop, <1024px tablet)
+   ========================================================================= */
+
+/* Dashboard layout collapses to single column below 1024px */
+@media (max-width: 1023px) {
+  /* Nav sidebar: collapse to top bar */
+  .orion-sidebar {
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    padding: 8px 16px !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--glass-border);
+    overflow-x: auto;
+  }
+
+  /* Dashboard content: full width */
+  .orion-main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 16px !important;
+  }
+
+  /* KPI card grids: 2 columns on tablet */
+  .orion-kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  /* Investigation timeline: full width */
+  .investigation-trace-panel {
+    flex-direction: column !important;
+  }
+
+  /* Vault browser sidebar: hidden on mobile */
+  .vault-folder-sidebar {
+    display: none;
+  }
+
+  .vault-main {
+    width: 100% !important;
+  }
+
+  /* Chat panel: narrower */
+  .orion-chat-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Header search: condensed */
+  .orion-global-search {
+    width: 180px !important;
+  }
+}
+
+/* Single column on very narrow tablet */
+@media (max-width: 768px) {
+  .orion-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .orion-global-search {
+    display: none !important;
+  }
+
+  .admin-tabs {
+    flex-direction: column;
+  }
+
+  /* 3D viewer toolbar: stack vertically */
+  .viewer-toolbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+}

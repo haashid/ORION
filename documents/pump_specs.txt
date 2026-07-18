@@ -1,0 +1,4 @@
+Equipment: Centrifugal Pump XYZ
+Max Flow: 1500 gpm
+Max Pressure: 300 psi
+Maintenance Interval: 6 months

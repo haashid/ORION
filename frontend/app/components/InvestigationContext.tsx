@@ -17,11 +17,12 @@ export interface InvestigationState {
   verdict: Record<string, unknown> | null;
   modelUsed: string | null;
   error: string | null;
+  investigationId: number | null;
 }
 
 interface InvestigationContextType {
   state: InvestigationState;
-  startInvestigation: (question: string, wellId: string, token: string) => void;
+  startInvestigation: (question: string, wellId: string, token: string, image?: File, document?: File) => void;
   reset: () => void;
 }
 
@@ -34,6 +35,7 @@ const INITIAL_STATE: InvestigationState = {
   verdict: null,
   modelUsed: null,
   error: null,
+  investigationId: null,
 };
 
 const InvestigationContext = createContext<InvestigationContextType>({
@@ -47,7 +49,7 @@ export function InvestigationProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => setState(INITIAL_STATE), []);
 
-  const startInvestigation = useCallback((question: string, wellId: string, token: string) => {
+  const startInvestigation = useCallback((question: string, wellId: string, token: string, image?: File, document?: File) => {
     setState({
       isRunning: true,
       wellId,
@@ -57,54 +59,88 @@ export function InvestigationProvider({ children }: { children: ReactNode }) {
       verdict: null,
       modelUsed: null,
       error: null,
+      investigationId: null,
     });
 
-    const params = new URLSearchParams({ question, well_id: wellId });
-    const url = `http://localhost:8080/api/v1/investigate?${params.toString()}`;
-    const source = new EventSource(url);
+    const formData = new FormData();
+    formData.append('question', question);
+    formData.append('well_id', wellId);
+    if (image) formData.append('image', image);
+    if (document) formData.append('document', document);
 
-    // Note: EventSource doesn't support custom headers, so for demo we
-    // pass the token as a query param. For production, use a cookie or
-    // proxy the SSE through Next.js API route to add the header.
-    // (JWT validation is enforced at the server; demo bypasses with role param.)
+    const url = `http://localhost:8080/api/v1/investigate?token=${encodeURIComponent(token)}`;
 
-    source.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setState((prev) => {
-          if (data.step === 'recommendation_ready') {
-            source.close();
-            return {
-              ...prev,
-              isRunning: false,
-              steps: [...prev.steps, { step: data.step, status: data.status }],
-              answerText: data.answer_text ?? null,
-              verdict: data.verdict ?? null,
-              modelUsed: data.model_used ?? null,
-            };
-          }
-          if (data.step === 'error') {
-            source.close();
-            return { ...prev, isRunning: false, error: data.detail ?? 'Unknown error' };
-          }
-          return {
-            ...prev,
-            steps: [...prev.steps, {
-              step: data.step,
-              status: data.status,
-              detail: data.detail,
-            }],
-          };
-        });
-      } catch {
-        // ignore parse errors
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+    fetch(url, {
+      method: 'POST',
+      body: formData,
+      signal: controller.signal,
+    }).then(async (response) => {
+      clearTimeout(timeoutId);
+      if (!response.ok) {
+         if (response.status === 503) throw new Error('AI service is temporarily unavailable. Please try again.');
+         throw new Error(`HTTP ${response.status}`);
       }
-    };
-
-    source.onerror = () => {
-      source.close();
-      setState((prev) => ({ ...prev, isRunning: false, error: 'SSE connection lost' }));
-    };
+      if (!response.body) throw new Error('No response body');
+      
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? ''; // Keep the incomplete line in the buffer
+        
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              setState((prev) => {
+                if (data.step === 'recommendation_ready') {
+                  return {
+                    ...prev,
+                    isRunning: false,
+                    steps: [...prev.steps, { step: data.step, status: data.status }],
+                    answerText: data.answer_text ?? null,
+                    verdict: data.verdict ?? null,
+                    modelUsed: data.model_used ?? null,
+                  };
+                }
+                if (data.step === 'error') {
+                  return { ...prev, isRunning: false, error: data.detail ?? 'Unknown error' };
+                }
+                if (data.step === 'persisted') {
+                  return { ...prev, investigationId: data.investigation_id };
+                }
+                return {
+                  ...prev,
+                  steps: [...prev.steps, {
+                    step: data.step,
+                    status: data.status,
+                    detail: data.detail,
+                  }],
+                };
+              });
+            } catch {
+              // ignore parse errors
+            }
+          }
+        }
+      }
+    }).catch((err) => {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setState((prev) => ({ ...prev, isRunning: false, error: 'Request timed out after 45 seconds.' }));
+      } else {
+        setState((prev) => ({ ...prev, isRunning: false, error: err.message ?? 'SSE connection lost' }));
+      }
+    });
   }, []);
 
   return (

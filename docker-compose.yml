@@ -53,7 +53,7 @@ services:
     environment:
       # DEMO_MODE=0: OLLAMA_MAX_LOADED_MODELS=1 (memory-conservative, 59s swap between languages)
       # DEMO_MODE=1: Change to 2 here to pre-load both models simultaneously (~9.5GB RAM)
-      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_MAX_LOADED_MODELS=2
       - OLLAMA_KEEP_ALIVE=5m
     volumes:
       - ollama_models:/root/.ollama
@@ -82,26 +82,20 @@ services:
         condition: service_started
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: "postgresql://orion:orion_dev@postgres:5432/orion"
-      CHROMADB_HOST: "chromadb"
-      CHROMADB_PORT: "8000"
-      OLLAMA_HOST: "http://ollama:11434"
       JWT_SECRET_KEY: "dev-only-change-in-real-deployment"
       LOG_LEVEL: "INFO"
-      # Phase 4: Voice Copilot demo-mode toggle.
-      # Set to "1" to pre-load both Llama3+Aya simultaneously (higher RAM, no 59s swap).
-      # Set to "0" (default) for memory-conservative single-model mode.
-      ORION_DEMO_MODE: "0"
     volumes:
       # Mount data directory so ingestion scripts can read raw files
       - ./data:/app/data
-      # Mount Piper voice models into the container
-      - ./backend/voice_models:/app/backend/voice_models
+      # Mount backend source code for development
+      - ./backend:/app/backend
     deploy:
       resources:
         limits:
-          memory: 2G
+          memory: 4G
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
       interval: 15s

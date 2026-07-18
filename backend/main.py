@@ -18,6 +18,9 @@ from backend.routers.vault import router as vault_router
 from backend.routers.investigate import router as investigate_router
 from backend.routers.voice import router as voice_router
 from backend.routers.assets import router as assets_router
+from backend.routers.reports import router as reports_router
+from backend.routers.admin import router as admin_router
+from backend.routers.swarm import router as swarm_router
 
 log = logging.getLogger(__name__)
 
@@ -27,9 +30,9 @@ app = FastAPI(
     title="ORION — Engineering Decision Intelligence Platform",
     description=(
         "Operational Reasoning Intelligence for Oil & Gas Networks. "
-        "Phase 4: Investigation Mode, Voice Copilot, Command Center, Mission Control."
+        "Phase 7: Reports, Admin Panel, Persistence, 3D Viewer, CesiumJS Mission Control."
     ),
-    version="4.0.0",
+    version="7.0.0",
 )
 
 # CORS: allow the Next.js frontend (port 3000) and any localhost origin during dev
@@ -54,6 +57,9 @@ app.include_router(vault_router, prefix="/api/v1")
 app.include_router(investigate_router, prefix="/api/v1")
 app.include_router(voice_router, prefix="/api/v1")
 app.include_router(assets_router, prefix="/api/v1")
+app.include_router(reports_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
+app.include_router(swarm_router, prefix="/api/v1")
 
 
 # ─── Health check ─────────────────────────────────────────────────────────────

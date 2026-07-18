@@ -49,6 +49,7 @@ def upload_document(department, project, well_id, doc_type, folder_path, source_
         "well_id": doc.well_id,
         "doc_type": doc.doc_type,
         "folder_path": doc.folder_path,
+        "uploaded_by": doc.uploaded_by,
         "chunk_index": 0
     }
     
@@ -57,6 +58,9 @@ def upload_document(department, project, well_id, doc_type, folder_path, source_
     return doc
 
 def write_lessons_learned(role_name, well_id, result):
+    if not well_id:
+        return
+        
     session = get_session()
     doc_id = f"{well_id}-lessons_learned-{int(time.time())}"
     verdict = result.get("verdict") or {}
@@ -84,7 +88,6 @@ def write_lessons_learned(role_name, well_id, result):
         confidence_score=verdict.get("physics_p50")
     )
     session.add(lesson)
-    session.commit()
     
     metadata = {
         "doc_id": doc.doc_id,
@@ -93,7 +96,20 @@ def write_lessons_learned(role_name, well_id, result):
         "well_id": doc.well_id,
         "doc_type": doc.doc_type,
         "folder_path": doc.folder_path,
+        "uploaded_by": doc.uploaded_by,
         "chunk_index": 0
     }
+
+    try:
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        print(f"Failed to commit lessons learned: {e}")
+        return
+    finally:
+        session.close()
     
-    embed_and_index(doc_id, result.get("answer_text", ""), metadata=metadata)
+    try:
+        embed_and_index(doc_id, result.get("answer_text", ""), metadata=metadata)
+    except Exception as e:
+        print(f"Failed to embed lessons learned: {e}")

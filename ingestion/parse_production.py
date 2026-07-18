@@ -96,9 +96,40 @@ WELL_METADATA: dict[str, dict] = {
         "latitude": 58.3660,
         "longitude": 1.8980,
         "notes": (
-            "Well F-9 A from Kaggle dataset (imranulhaquenoor/volve-dataset-well-f-9-a). "
             "Merged to add a 4th well to the reasoning core dataset."
         ),
+    },
+    "15/9-F-11": {
+        "field_name": "Volve",
+        "well_type": "producer",
+        "spud_date": date(2013, 1, 1),
+        "latitude": 58.3690,
+        "longitude": 1.8950,
+        "notes": "Additional Volve producer added for real data expansion.",
+    },
+    "15/9-F-12": {
+        "field_name": "Volve",
+        "well_type": "producer",
+        "spud_date": date(2008, 1, 1),
+        "latitude": 58.3710,
+        "longitude": 1.9010,
+        "notes": "Additional Volve producer added for real data expansion.",
+    },
+    "15/9-F-14": {
+        "field_name": "Volve",
+        "well_type": "producer",
+        "spud_date": date(2008, 1, 1),
+        "latitude": 58.3640,
+        "longitude": 1.9030,
+        "notes": "Additional Volve producer added for real data expansion.",
+    },
+    "15/9-F-15 D": {
+        "field_name": "Volve",
+        "well_type": "producer",
+        "spud_date": date(2013, 1, 1),
+        "latitude": 58.3630,
+        "longitude": 1.8980,
+        "notes": "Additional Volve producer added for real data expansion.",
     },
 }
 
@@ -181,9 +212,9 @@ def _insert_production(session: Session, df: pd.DataFrame) -> int:
         if (well_id, prod_date) in existing:
             continue
 
-        oil_sm3 = float(row["BORE_OIL_VOL"]) if pd.notna(row["BORE_OIL_VOL"]) else 0.0
-        gas_sm3 = float(row["BORE_GAS_VOL"]) if pd.notna(row["BORE_GAS_VOL"]) else 0.0
-        wat_sm3 = float(row["BORE_WAT_VOL"]) if pd.notna(row["BORE_WAT_VOL"]) else 0.0
+        oil_sm3 = max(0.0, float(row["BORE_OIL_VOL"])) if pd.notna(row["BORE_OIL_VOL"]) else 0.0
+        gas_sm3 = max(0.0, float(row["BORE_GAS_VOL"])) if pd.notna(row["BORE_GAS_VOL"]) else 0.0
+        wat_sm3 = max(0.0, float(row["BORE_WAT_VOL"])) if pd.notna(row["BORE_WAT_VOL"]) else 0.0
         bhp_bara = float(row["AVG_DOWNHOLE_PRESSURE"]) if pd.notna(row["AVG_DOWNHOLE_PRESSURE"]) else None
 
         total_liquid = oil_sm3 + wat_sm3

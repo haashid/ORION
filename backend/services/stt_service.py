@@ -21,11 +21,16 @@ def _get_model():
     global _whisper_model
     if _whisper_model is None:
         from faster_whisper import WhisperModel
-        log.info("Loading faster-whisper base model on CPU (int8)...")
+        import torch
+        
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        compute_type = "float16" if device == "cuda" else "int8"
+        
+        log.info(f"Loading faster-whisper base model on {device.upper()} ({compute_type})...")
         _whisper_model = WhisperModel(
             "base",
-            device="cpu",
-            compute_type="int8",
+            device=device,
+            compute_type=compute_type,
         )
         log.info("faster-whisper model loaded.")
     return _whisper_model

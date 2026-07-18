@@ -7,7 +7,8 @@ from backend.services.ekv_service import write_lessons_learned  # real, not stub
 
 
 def handle_query(role_name: str, question: str, well_id: str = None, is_admin: bool = False,
-                 model_override: str = None, investigation: bool = False):
+                 model_override: str = None, investigation: bool = False, extra_context: str = "",
+                 chat_history: list = None, username: str = None, omniscient: bool = False):
     """
     Core Planner function that orchestrates RBAC, retrieval, LLM, and physics validation.
     Shared by /ask, /investigate (via investigation_service), and /voice.
@@ -16,7 +17,10 @@ def handle_query(role_name: str, question: str, well_id: str = None, is_admin: b
     config = load_agent_config(role_name)
 
     # 2. Retrieve scoped context
-    context = retrieve_scoped_context(question, config.get("accessible_data", []))
+    context = retrieve_scoped_context(question, config.get("accessible_data", []), omniscient=omniscient)
+    
+    if extra_context:
+        context = f"{extra_context}\n\n[Retrieved KB Context]:\n{context}"
 
     # 3. Detect Language
     lang = detect_language(question)
@@ -31,7 +35,8 @@ def handle_query(role_name: str, question: str, well_id: str = None, is_admin: b
         response_style=config.get("response_style", "professional"),
         language=lang,
         temperature=config.get("temperature", 0.0),
-        admin_override=effective_override
+        admin_override=effective_override,
+        chat_history=chat_history
     )
 
     # 6. Physics Validation
@@ -42,7 +47,19 @@ def handle_query(role_name: str, question: str, well_id: str = None, is_admin: b
             from backend.db.session import get_session
             from backend.db.models import Well
             session = get_session()
-            well_exists = session.query(Well).filter_by(well_id=llm_well_id).first() is not None
+            
+            # Check exact match
+            well = session.query(Well).filter_by(well_id=llm_well_id).first()
+            
+            # If not found, try to normalize 15-9-F-5 to 15/9-F-5
+            if not well and "-" in llm_well_id:
+                normalized = llm_well_id.replace("-", "/", 1)
+                well = session.query(Well).filter_by(well_id=normalized).first()
+                if well:
+                    llm_well_id = normalized
+                    claim["well_id"] = normalized
+                    
+            well_exists = well is not None
             session.close()
 
             if not well_exists:
@@ -54,8 +71,8 @@ def handle_query(role_name: str, question: str, well_id: str = None, is_admin: b
                     f"I cannot provide a validated answer: the referenced well could not be confirmed "
                     f"in our records.\n\n[Original model response for reference only]:\n{answer_text}"
                 )
-            elif well_id:
-                verdict = validate_claim(well_id=well_id, claim=claim)
+            elif llm_well_id:
+                verdict = validate_claim(well_id=llm_well_id, claim=claim)
 
     result = {
         "answer_text": answer_text,
@@ -64,9 +81,10 @@ def handle_query(role_name: str, question: str, well_id: str = None, is_admin: b
     }
 
     # 7. Knowledge Vault Write-back on investigation completion
-    if investigation and well_id:
+    if investigation and (well_id or (claim and claim.get("well_id"))):
         try:
-            write_lessons_learned(role_name=role_name, well_id=well_id, result=result)
+            target_well = claim.get("well_id") if claim else well_id
+            write_lessons_learned(role_name=role_name, well_id=target_well, result=result)
         except Exception as e:
             import logging
             logging.getLogger(__name__).warning("write_lessons_learned failed: %s", e)

@@ -17,30 +17,53 @@ except Exception as e:
     collection = None
     print(f"Warning: Could not connect to ChromaDB: {e}")
 
-def retrieve_scoped_context(question: str, accessible_data: list, n_results: int = 5, return_documents: bool = False):
+def retrieve_scoped_context(question: str, accessible_data: list, n_results: int = 5, return_documents: bool = False, department: str = None, doc_type: str = None, username: str = None, omniscient: bool = False):
     """
     Retrieve documents from ChromaDB, strictly scoped to the accessible_data list (RBAC).
+    If omniscient is True, bypass all filters.
     """
     if not collection:
         return "" if not return_documents else []
         
-    if not accessible_data:
+    if not accessible_data and not omniscient:
         # If the role has no accessible data, they get nothing.
         return "" if not return_documents else []
 
     try:
         # ChromaDB requires a metadata filter.
-        # We filter on `doc_type` belonging to the agent's `accessible_data`.
-        if len(accessible_data) == 1:
-            where_filter = {"doc_type": accessible_data[0]}
-        else:
-            where_filter = {"doc_type": {"$in": accessible_data}}
+        filters = []
+        if not omniscient:
+            if doc_type and doc_type in accessible_data:
+                filters.append({"doc_type": doc_type})
+            elif doc_type and doc_type not in accessible_data:
+                return "" if not return_documents else []
+            elif len(accessible_data) == 1:
+                filters.append({"doc_type": accessible_data[0]})
+            elif len(accessible_data) > 1:
+                filters.append({"doc_type": {"$in": accessible_data}})
+                
+            if department:
+                filters.append({"department": department})
+                
+            if username:
+                filters.append({"uploaded_by": username})
             
-        results = collection.query(
-            query_texts=[question],
-            n_results=n_results,
-            where=where_filter
-        )
+        where_filter = None
+        if len(filters) == 1:
+            where_filter = filters[0]
+        elif len(filters) > 1:
+            where_filter = {"$and": filters}
+
+        kwargs = {"n_results": n_results}
+        
+        from backend.services.embedding_service import embed_batch
+        query_embeddings = embed_batch([question])
+        kwargs["query_embeddings"] = query_embeddings
+
+        if where_filter:
+            kwargs["where"] = where_filter
+            
+        results = collection.query(**kwargs)
         
         documents = results.get('documents', [[]])[0]
         metadatas = results.get('metadatas', [[]])[0]
@@ -52,7 +75,13 @@ def retrieve_scoped_context(question: str, accessible_data: list, n_results: int
                 out.append({"text": doc, "metadata": meta})
             return out
             
-        return "\n\n".join(documents)
+        # Add metadata context to strings
+        formatted_docs = []
+        for doc, meta in zip(documents, metadatas):
+            doc_meta = f"[Source: {meta.get('doc_type', 'unknown')}, Well: {meta.get('well_id', 'unknown')}]"
+            formatted_docs.append(f"{doc_meta}\n{doc}")
+            
+        return "\n\n".join(formatted_docs)
     except Exception as e:
         print(f"Error querying ChromaDB: {e}")
         return "" if not return_documents else []

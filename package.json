@@ -1,0 +1,27 @@
+{
+  "name": "orion",
+  "version": "1.0.0",
+  "description": "<div align=\"center\">   <img src=\"https://via.placeholder.com/150/0f172a/6366f1?text=ORION\" alt=\"ORION Logo\" width=\"120\" height=\"120\" style=\"border-radius: 20px;\" />   <h1 align=\"center\">ORION</h1>   <p align=\"center\"><strong>Engineering Decision Intelligence & Copilot for Energy Assets</strong></p>",
+  "main": "take_screenshot.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haashid/ORION.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/haashid/ORION/issues"
+  },
+  "homepage": "https://github.com/haashid/ORION#readme",
+  "dependencies": {
+    "puppeteer": "^25.3.0"
+  }
+}

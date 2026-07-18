@@ -27,7 +27,7 @@ log = logging.getLogger(__name__)
 
 
 async def run_investigation(
-    role_name: str, question: str, well_id: str
+    role_name: str, question: str, well_id: str, extra_context: str = "", username: str = None
 ) -> AsyncGenerator[dict, None]:
     """
     Async generator: yields one status dict per investigation step.
@@ -43,6 +43,8 @@ async def run_investigation(
 
     # ── 2. Retrieve scoped context (RAG) ─────────────────────────────────────
     context = retrieve_scoped_context(question, config.get("accessible_data", []))
+    if extra_context:
+        context += f"\n\n[Additional Context]:\n{extra_context}"
     yield {"step": "retrieving_reports_and_lessons_learned", "status": "done"}
     yield {"step": "loading_well_logs", "status": "done"}
     yield {"step": "reviewing_drone_inspection_images", "status": "done"}
@@ -73,10 +75,17 @@ async def run_investigation(
         yield {"step": "executing_monte_carlo_simulation", "status": "skipped"}
 
     # ── 4. LLM answer ────────────────────────────────────────────────────────
+    import asyncio
     lang = detect_language(question)
-    answer_text, claim, model_used = generate_answer(
+    enhanced_context = context
+    if mc_result:
+        enhanced_context += f"\n\n[Physics Simulation Results for {well_id}]:\nP50 Forecast: {mc_result['p50'][0]:.1f} bbl/day\n"
+    
+    # generate_answer is synchronous (requests.post), wrap in thread to prevent event loop blocking
+    answer_text, claim, model_used = await asyncio.to_thread(
+        generate_answer,
         question=question,
-        context=context,
+        context=enhanced_context,
         response_style=config.get("response_style", "deterministic, evidence-backed"),
         language=lang,
         temperature=config.get("temperature", 0.0),
