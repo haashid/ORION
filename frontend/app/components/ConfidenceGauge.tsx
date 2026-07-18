@@ -17,7 +17,7 @@ export default function ConfidenceGauge({ score, size = 18, showLabel = true }: 
 
   let color = 'var(--orion-flagged)';
   if (score >= 0.7) color = 'var(--orion-green)';
-  else if (score >= 0.4) color = 'var(--orion-amber)';
+  else if (score >= 0.4) color = 'var(--orion-data-gold)';
 
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }} title={`Confidence: ${(score * 100).toFixed(0)}%`}>

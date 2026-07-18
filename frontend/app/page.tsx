@@ -119,8 +119,8 @@ export default function LandingPage() {
         <div style={styles.heroPanel} aria-hidden="true">
           <div style={styles.heroPanelHeader}>
             <span style={styles.heroPanelDot} />
-            <span style={{ ...styles.heroPanelDot, background: 'var(--orion-amber)' }} />
-            <span style={{ ...styles.heroPanelDot, background: 'var(--orion-green)' }} />
+            <span style={{ ...styles.heroPanelDot, background: 'var(--orion-data-gold)' }} />
+            <span style={{ ...styles.heroPanelDot, background: 'var(--orion-data-teal)' }} />
             <span style={styles.heroPanelTitle}>{t('landing.panel_title')}</span>
           </div>
           {[
@@ -417,7 +417,7 @@ const styles: Record<string, React.CSSProperties> = {
     paddingBottom: 10,
     borderBottom: '1px solid var(--orion-border)',
   },
-  heroPanelDot: { width: 10, height: 10, borderRadius: '50%', background: 'var(--orion-red)', flexShrink: 0 },
+  heroPanelDot: { width: 10, height: 10, borderRadius: '50%', background: 'var(--orion-data-coral)', flexShrink: 0 },
   heroPanelTitle: { marginLeft: 4, fontSize: 10, color: 'var(--orion-text-secondary)', letterSpacing: '0.05em' },
   heroPanelStep: { fontSize: 11, padding: '3px 0', lineHeight: 1.4 },
   heroPanelVerdict: {

@@ -5,6 +5,21 @@ import ChatBox from '../components/ChatBox';
 import DashboardNav from '../components/DashboardNav';
 import { useAuth } from '../../lib/auth';
 import { useRouter } from 'next/navigation';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls, useGLTF, Center, Bounds } from '@react-three/drei';
+
+function BrainModel() {
+  const { scene } = useGLTF('/models/brain_point_cloud.glb');
+  return (
+    <Bounds fit clip observe margin={0.85}>
+      <Center>
+        <primitive object={scene} />
+      </Center>
+    </Bounds>
+  );
+}
+
+useGLTF.preload('/models/brain_point_cloud.glb');
 
 export default function BrainPage() {
   const { auth, loading, logout } = useAuth();
@@ -27,15 +42,24 @@ export default function BrainPage() {
       {/* Main Content Area */}
       <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
         
-        {/* 3D Background Iframe */}
+        {/* 3D Background Canvas */}
         <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 0 }}>
-          <iframe 
-            title="Brain Point Cloud" 
-            frameBorder="0" 
-            allowFullScreen 
-            style={{ width: '100%', height: '100%', border: 'none' }}
-            src="https://sketchfab.com/models/c427ea0aee214141a78eba37bf9b76bb/embed?autostart=1&transparent=1&ui_theme=dark&dnt=1&autospin=0.3&ui_infos=0&ui_watermark=0&ui_settings=0&ui_help=0&ui_fullscreen=0&ui_animations=0&ui_inspector=0&ui_vr=0"
-          ></iframe>
+          <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
+            <ambientLight intensity={1.2} />
+            <directionalLight position={[10, 10, 5]} intensity={2} color="#ffffff" />
+            <spotLight position={[-10, 10, 10]} intensity={2} color="#10B981" />
+            <spotLight position={[10, -10, -10]} intensity={1} color="#a5b4fc" />
+            
+            <BrainModel />
+            
+            <OrbitControls 
+              makeDefault 
+              autoRotate 
+              autoRotateSpeed={0.8} 
+              enableZoom={false} 
+              enablePan={false} 
+            />
+          </Canvas>
         </div>
 
         {/* UI Overlay */}

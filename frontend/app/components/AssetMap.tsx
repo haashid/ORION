@@ -3,7 +3,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useInvestigation } from './InvestigationContext';
 import { MapPin, Layers } from 'lucide-react';
 import Map, { Marker, Source, Layer, MapRef, NavigationControl } from 'react-map-gl/maplibre';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import maplibregl from 'maplibre-gl';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -116,6 +116,41 @@ export default function AssetMap({ token, wellId: propWellId }: AssetMapProps) {
     };
   }, [wellsWithCoords]);
 
+  const mapStyle = useMemo(() => ({
+    version: 8,
+    sources: {
+      'esri-imagery': {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256,
+        attribution: 'Esri, Maxar, Earthstar Geographics'
+      },
+      ...(hybridMode ? {
+        'esri-labels': {
+          type: 'raster',
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+          tileSize: 256
+        }
+      } : {})
+    },
+    layers: [
+      {
+        id: 'satellite',
+        type: 'raster',
+        source: 'esri-imagery',
+        minzoom: 0,
+        maxzoom: 22
+      },
+      ...(hybridMode ? [{
+        id: 'labels',
+        type: 'raster',
+        source: 'esri-labels',
+        minzoom: 0,
+        maxzoom: 22
+      } as any] : [])
+    ]
+  }), [hybridMode]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, paddingBottom: 4 }}>
@@ -153,47 +188,17 @@ export default function AssetMap({ token, wellId: propWellId }: AssetMapProps) {
 
       <div style={{ position: 'relative', flex: 1, borderRadius: 10, overflow: 'hidden', minHeight: 200, background: '#0a0c0e' }}>
         <Map
+          mapLib={maplibregl}
           ref={mapRef}
+          style={{ width: '100%', height: '100%' }}
+          onError={(e) => console.error('MapLibre Error:', e)}
           initialViewState={{
             longitude: 49.6,
             latitude: 25.4,
             zoom: 11,
             pitch: 30
           }}
-          mapStyle={{
-            version: 8,
-            sources: {
-              'esri-imagery': {
-                type: 'raster',
-                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                tileSize: 256,
-                attribution: 'Esri, Maxar, Earthstar Geographics'
-              },
-              ...(hybridMode ? {
-                'esri-labels': {
-                  type: 'raster',
-                  tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
-                  tileSize: 256
-                }
-              } : {})
-            },
-            layers: [
-              {
-                id: 'satellite',
-                type: 'raster',
-                source: 'esri-imagery',
-                minzoom: 0,
-                maxzoom: 22
-              },
-              ...(hybridMode ? [{
-                id: 'labels',
-                type: 'raster',
-                source: 'esri-labels',
-                minzoom: 0,
-                maxzoom: 22
-              } as any] : [])
-            ]
-          }}
+          mapStyle={mapStyle as any}
         >
           <NavigationControl position="bottom-right" showCompass={true} />
 

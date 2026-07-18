@@ -89,6 +89,11 @@ ORION/
 └── docker-compose.yml  # Infrastructure orchestration
 ```
 
+## ⚠️ Known Limitations
+- **Material Balance**: The material balance engine currently yields a pipeline placeholder status (`running_material_balance: done`) based on the production dataset used for Arps decline fitting. A dedicated OOIP (Original Oil In Place) solver is on the roadmap and is not yet implemented.
+- **Agent Roles**: While the RBAC architecture supports 7 role-based agent configurations, currently only 2 agents (Production Engineer, Administrator) are fully wired and functional. The rest serve as architectural proofs.
+- **Hardware constraints**: When running completely locally, cold-swapping between the English (`qwen2.5-coder:7b`) and Arabic (`aya:8b`) models on limited RAM hardware can introduce a ~1-minute latency. Use `ORION_DEMO_MODE=1` to pre-load both models if enough VRAM is available.
+
 ---
 
 ## 📜 License

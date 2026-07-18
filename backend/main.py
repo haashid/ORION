@@ -21,6 +21,7 @@ from backend.routers.assets import router as assets_router
 from backend.routers.reports import router as reports_router
 from backend.routers.admin import router as admin_router
 from backend.routers.swarm import router as swarm_router
+from backend.routers.field_summary import router as field_summary_router
 
 log = logging.getLogger(__name__)
 
@@ -60,6 +61,7 @@ app.include_router(assets_router, prefix="/api/v1")
 app.include_router(reports_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(swarm_router, prefix="/api/v1")
+app.include_router(field_summary_router, prefix="/api/v1")
 
 
 # ─── Health check ─────────────────────────────────────────────────────────────

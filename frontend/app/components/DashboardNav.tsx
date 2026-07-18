@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from '../../lib/translations';
 import { useOrionStore } from '../../lib/store';
 import {
-  Monitor, Shield, FlaskConical, Globe, Archive, Box, Lock, LogOut, Hexagon, Cpu, Grid
+  Monitor, Shield, FlaskConical, Globe, Archive, Box, Lock, LogOut, Hexagon, Cpu, Grid, Bot
 } from 'lucide-react';
 
 interface DashboardNavProps {
@@ -16,6 +16,7 @@ interface DashboardNavProps {
 
 const NAV_LINKS = [
   { href: '/home',                labelKey: 'nav.app_hub',       Icon: Grid },
+  { href: '/dashboard/copilot',   labelKey: 'nav.my_copilot',    Icon: Bot },
   { href: '/dashboard/reservoir', labelKey: 'nav.command_center', Icon: Monitor },
   { href: '/dashboard/hse',       labelKey: 'nav.hse_monitor',   Icon: Shield },
   { href: '/investigate',         labelKey: 'nav.investigate',   Icon: FlaskConical },

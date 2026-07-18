@@ -74,9 +74,9 @@ const styles: Record<string, React.CSSProperties> = {
   badge: {
     fontSize: 10,
     fontWeight: 700,
-    color: 'var(--orion-amber)',
-    background: 'rgba(245,158,11,0.12)',
-    border: '1px solid rgba(245,158,11,0.3)',
+    color: 'var(--orion-data-gold)',
+    background: 'rgba(217,164,65,0.12)',
+    border: '1px solid rgba(217,164,65,0.3)',
     borderRadius: 4,
     padding: '2px 8px',
     letterSpacing: '0.05em',

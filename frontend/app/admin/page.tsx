@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
-const TAB_CONFIG = ["Users", "Agents", "Health", "Logs"] as const;
+const TAB_CONFIG = ["Users", "Agent Configs", "Health", "Logs"] as const;
 type Tab = (typeof TAB_CONFIG)[number];
 
 // ── Styles ────────────────────────────────────────────────────────────────────
@@ -85,6 +85,9 @@ export default function AdminPage() {
   const [editingAgent, setEditingAgent] = useState<any>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [roles, setRoles] = useState<any[]>([]);
+  const [editingUserId, setEditingUserId] = useState<number | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
 
   useEffect(() => {
     const t = localStorage.getItem("orion_token") || "";
@@ -116,9 +119,31 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!token || !isAdmin) return;
-    if (activeTab === "Agents") fetchJson("/admin/agents").then(setAgents).catch(console.error);
+    if (activeTab === "Agent Configs") fetchJson("/admin/agents").then(setAgents).catch(console.error);
+    if (activeTab === "Users") {
+      fetchJson("/admin/roles").then(setRoles).catch(console.error);
+      fetchJson("/admin/agents").then(setAgents).catch(console.error);
+    }
     if (activeTab === "Logs") fetchJson("/admin/logs?limit=100").then(setLogs).catch(console.error);
   }, [activeTab, token, isAdmin, fetchJson]);
+
+  const saveUserRole = async (userId: number) => {
+    if (!selectedRoleId) return;
+    try {
+      await fetch(`${API_BASE}/api/v1/admin/users/${userId}/role`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ role_id: selectedRoleId }),
+      });
+      setEditingUserId(null);
+      fetchJson("/admin/users").then(setUsers).catch(console.error);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const saveAgent = async () => {
     if (!editingAgent) return;
@@ -179,7 +204,7 @@ export default function AdminPage() {
             {[
               { label: "Total Users", value: summary.total_users, color: "var(--orion-indigo-light)" },
               { label: "Investigations", value: summary.total_investigations, color: "var(--orion-green)" },
-              { label: "Demo Mode", value: summary.demo_mode ? "ON" : "OFF", color: summary.demo_mode ? "var(--orion-amber)" : "var(--orion-text-muted)" },
+              { label: "Demo Mode", value: summary.demo_mode ? "ON" : "OFF", color: summary.demo_mode ? "var(--orion-data-gold)" : "var(--orion-text-muted)" },
             ].map((stat) => (
               <div key={stat.label} style={{ ...S.card, textAlign: "center" }} className="orion-kpi-card">
                 <div style={{ fontSize: 28, fontWeight: 800, color: stat.color }}>{stat.value}</div>
@@ -219,8 +244,9 @@ export default function AdminPage() {
                 <tr>
                   <th style={S.th}>ID</th>
                   <th style={S.th}>Username</th>
-                  <th style={S.th}>Role</th>
+                  <th style={S.th}>Role Assessment & Permissions</th>
                   <th style={S.th}>Privileges</th>
+                  <th style={S.th}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -229,12 +255,62 @@ export default function AdminPage() {
                     <td style={{ ...S.td, color: "var(--orion-text-muted)" }}>#{u.user_id}</td>
                     <td style={S.td}>{u.username}</td>
                     <td style={S.td}>
-                      <span style={S.badge("var(--orion-indigo-light)")}>
-                        {u.role_name?.replace(/_/g, " ")}
-                      </span>
+                      {editingUserId === u.user_id ? (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                          <select
+                            style={S.input}
+                            value={selectedRoleId || ""}
+                            onChange={(e) => setSelectedRoleId(Number(e.target.value))}
+                          >
+                            <option value="" disabled>Select Role...</option>
+                            {roles.map(r => (
+                              <option key={r.role_id} value={r.role_id}>{r.role_name}</option>
+                            ))}
+                          </select>
+                          {selectedRoleId && (
+                            <div style={{ padding: 8, background: "rgba(0,0,0,0.2)", borderRadius: 6, fontSize: 11, border: "1px solid rgba(255,255,255,0.05)" }}>
+                              {(() => {
+                                const role = roles.find(r => r.role_id === selectedRoleId);
+                                const agent = agents.find(a => a.config_key === role?.agent_config_key);
+                                return agent ? (
+                                  <>
+                                    <div style={{ color: "var(--orion-indigo-light)", marginBottom: 4, fontWeight: 600 }}>Grants Access To:</div>
+                                    <div style={{ color: "var(--orion-text-secondary)" }}>
+                                      {agent.accessible_data?.join(", ") || "No specific data"}
+                                    </div>
+                                  </>
+                                ) : "Loading agent config...";
+                              })()}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span style={S.badge("var(--orion-indigo-light)")}>
+                          {u.role_name?.replace(/_/g, " ")}
+                        </span>
+                      )}
                     </td>
                     <td style={S.td}>
-                      {u.is_admin && <span style={S.badge("var(--orion-amber)")}>ADMIN</span>}
+                      {u.is_admin && <span style={S.badge("var(--orion-data-gold)")}>ADMIN</span>}
+                    </td>
+                    <td style={S.td}>
+                      {editingUserId === u.user_id ? (
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button style={{ ...S.btn, padding: "4px 8px", fontSize: 11 }} onClick={() => saveUserRole(u.user_id)}>Save</button>
+                          <button style={{ ...S.btn, padding: "4px 8px", fontSize: 11, background: "transparent", border: "none", color: "var(--orion-text-muted)" }} onClick={() => setEditingUserId(null)}>Cancel</button>
+                        </div>
+                      ) : (
+                        <button
+                          style={{ ...S.btn, padding: "4px 8px", fontSize: 11, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "var(--orion-text-secondary)" }}
+                          onClick={() => {
+                            setEditingUserId(u.user_id);
+                            const currentRole = roles.find(r => r.role_name === u.role_name);
+                            setSelectedRoleId(currentRole ? currentRole.role_id : null);
+                          }}
+                        >
+                          Edit Role
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -243,8 +319,8 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Agents Tab */}
-        {activeTab === "Agents" && (
+        {/* Agent Configs Tab */}
+        {activeTab === "Agent Configs" && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
             {/* Agent list */}
             <div style={S.card} className="orion-panel">
@@ -329,7 +405,7 @@ export default function AdminPage() {
                     background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                     <div style={{ fontSize: 11, color: "var(--orion-text-muted)", marginBottom: 4 }}>{k.toUpperCase()}</div>
                     <div style={{ fontSize: 14, fontWeight: 600,
-                      color: v === "ok" ? "#6fcf7a" : v === true ? "var(--orion-amber)" : "var(--orion-text-secondary)" }}>
+                      color: v === "ok" ? "#6fcf7a" : v === true ? "var(--orion-data-gold)" : "var(--orion-text-secondary)" }}>
                       {String(v)}
                     </div>
                   </div>

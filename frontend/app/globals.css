@@ -1,3 +1,4 @@
+@import 'maplibre-gl/dist/maplibre-gl.css';
 /* =========================================================================
    ORION — Strata Design System
    Global CSS: tokens, resets, typography, animations
@@ -588,3 +589,4 @@ input:focus, textarea:focus, select:focus {
     align-items: flex-start !important;
   }
 }
+

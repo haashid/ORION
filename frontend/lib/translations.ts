@@ -3,6 +3,7 @@ export type TranslationKey = keyof typeof en;
 export const en = {
   // Navigation
   'nav.app_hub': 'App Hub',
+  'nav.my_copilot': 'My Copilot',
   'nav.command_center': 'Command Center',
   'nav.hse_monitor': 'HSE Monitor',
   'nav.investigate': 'Investigate',
@@ -156,6 +157,7 @@ export const en = {
 export const ar: Record<TranslationKey, string> = {
   // Navigation
   'nav.app_hub': 'مركز التطبيقات',
+  'nav.my_copilot': 'مساعدي الشخصي',
   'nav.command_center': 'مركز القيادة',
   'nav.hse_monitor': 'مراقبة الصحة والسلامة',
   'nav.investigate': 'تحقيق',

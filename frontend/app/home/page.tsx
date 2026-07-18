@@ -4,10 +4,19 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../lib/auth';
 import DashboardNav from '../components/DashboardNav';
-import { Monitor, Shield, FlaskConical, Globe, Archive, Box, Cpu, Mic } from 'lucide-react';
+import { Monitor, Shield, FlaskConical, Globe, Archive, Box, Cpu, Mic, Bot, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const APPS = [
+  {
+    id: 'my-copilot',
+    title: 'My Copilot',
+    desc: 'Personalized AI assistant scoped to your role',
+    icon: Bot,
+    href: '/dashboard/copilot',
+    color: '#8EB69B',
+    bgLight: 'rgba(142, 182, 155, 0.1)',
+  },
   {
     id: 'command-center',
     title: 'Command Center',
@@ -16,6 +25,15 @@ const APPS = [
     href: '/dashboard', // Will redirect to role-specific dashboard
     color: '#8EB69B',
     bgLight: 'rgba(142, 182, 155, 0.1)',
+  },
+  {
+    id: 'hse-monitor',
+    title: 'HSE Monitor',
+    desc: 'Health, Safety, and Environment monitoring and compliance',
+    icon: Shield,
+    href: '/dashboard/hse',
+    color: '#8B5CF6',
+    bgLight: 'rgba(139, 92, 246, 0.1)',
   },
   {
     id: 'brain',
@@ -36,8 +54,8 @@ const APPS = [
     bgLight: 'rgba(59, 130, 246, 0.1)',
   },
   {
-    id: 'swarm',
-    title: 'Risk Swarm',
+    id: 'investigate',
+    title: 'Investigate',
     desc: 'Multi-agent collaborative investigation and reasoning',
     icon: FlaskConical,
     href: '/investigate',
@@ -86,6 +104,19 @@ export default function HomePage() {
     return null;
   }
 
+  const visibleApps = [...APPS];
+  if (auth.isAdmin) {
+    visibleApps.push({
+      id: 'admin',
+      title: 'Admin Panel',
+      desc: 'System administration and role management',
+      icon: Lock,
+      href: '/admin',
+      color: '#ef4444',
+      bgLight: 'rgba(239, 68, 68, 0.1)',
+    });
+  }
+
   return (
     <div style={{ display: 'flex', height: '100vh', width: '100vw', background: 'var(--orion-bg)', overflow: 'hidden' }}>
       <DashboardNav isAdmin={auth.isAdmin} onLogout={logout} />
@@ -112,7 +143,7 @@ export default function HomePage() {
             gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
             gap: '24px',
           }}>
-            {APPS.map((app, idx) => (
+            {visibleApps.map((app, idx) => (
               <motion.a
                 key={app.id}
                 href={app.href}

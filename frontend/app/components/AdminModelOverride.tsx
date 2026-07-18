@@ -77,8 +77,8 @@ export default function AdminModelOverride({ value, onChange }: AdminModelOverri
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    background: 'rgba(245,158,11,0.06)',
-    border: '1px solid rgba(245,158,11,0.25)',
+    background: 'rgba(217,164,65,0.06)',
+    border: '1px solid rgba(217,164,65,0.25)',
     borderRadius: 8,
     padding: '10px 12px',
     display: 'flex',
@@ -90,8 +90,8 @@ const styles: Record<string, React.CSSProperties> = {
   badge: {
     fontSize: 9,
     fontWeight: 800,
-    color: 'var(--orion-amber)',
-    background: 'rgba(245,158,11,0.15)',
+    color: 'var(--orion-data-gold)',
+    background: 'rgba(217,164,65,0.15)',
     borderRadius: 3,
     padding: '1px 5px',
     letterSpacing: '0.06em',

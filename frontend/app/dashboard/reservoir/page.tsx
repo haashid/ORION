@@ -135,113 +135,33 @@ export default function ReservoirDashboard() {
             onSelectWell={setSelectedWell} 
           />
 
-          {/* Investigation launcher */}
-          <div style={{ background: 'var(--orion-bg-panel)', backdropFilter: 'blur(18px)', border: '1px solid var(--orion-border)', borderLeft: `3px solid ${ACCENT}`, borderRadius: 12, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--glass-shadow)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FlaskConical size={15} strokeWidth={1.5} style={{ color: ACCENT }} />
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--orion-text-primary)' }}>{t('dashboard.launch_inv')}</div>
-                  <div style={{ fontSize: 11, color: 'var(--orion-text-muted)', marginTop: 1 }}>{t('dashboard.launch_desc')}</div>
-                </div>
-              </div>
-              <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--orion-green)', background: 'rgba(34,197,94,0.12)', borderRadius: 4, padding: '2px 8px', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>● LIVE</span>
-            </div>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <select
-                value={selectedWell}
-                onChange={(e) => setSelectedWell(e.target.value)}
-                style={{ width: 170, padding: '10px 12px', borderRadius: 8, background: 'var(--orion-bg-input)', border: `1px solid ${ACCENT}44`, color: 'var(--orion-text-primary)', fontSize: 13, outline: 'none', flexShrink: 0 }}
-              >
-                {wells.length === 0 && <option>{t('dashboard.loading_wells')}</option>}
-                {wells.map(w => <option key={w.well_id} value={w.well_id}>{w.well_id}</option>)}
-              </select>
-              <input
-                type="text"
-                style={{ flex: 1, padding: '10px 14px', borderRadius: 8, background: 'var(--orion-bg-input)', border: '1px solid var(--orion-border)', color: 'var(--orion-text-primary)', fontSize: 13, outline: 'none' }}
-                placeholder={t('dashboard.ask_placeholder')}
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && selectedWell && question.trim()) router.push(`/investigate/new?well=${encodeURIComponent(selectedWell)}&q=${encodeURIComponent(question)}`); }}
-              />
-              <button
-                style={{ padding: '10px 20px', borderRadius: 8, border: 'none', background: `linear-gradient(135deg, ${ACCENT}, #257470)`, color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s', opacity: (!selectedWell || !question.trim()) ? 0.5 : 1 }}
-                onClick={() => router.push(`/investigate/new?well=${encodeURIComponent(selectedWell)}&q=${encodeURIComponent(question)}`)}
-                disabled={!selectedWell || !question.trim()}
-              >
-                {t('dashboard.investigate_btn')}
-              </button>
-              <button
-                style={{ padding: '10px 20px', borderRadius: 8, border: `1px solid ${ACCENT}`, background: 'transparent', color: ACCENT, fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.15s' }}
-                onClick={() => router.push(`/dashboard/swarm`)}
-              >
-                Risk Swarm
-              </button>
-            </div>
-          </div>
-
-          {/* Map + Chart grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 20, height: 420, minHeight: 420 }}>
+          {/* Map + Action Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, height: 420, minHeight: 420 }}>
             <div style={{ background: 'var(--orion-bg-panel)', backdropFilter: 'blur(18px)', border: '1px solid var(--orion-border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', boxShadow: 'var(--glass-shadow)', overflow: 'hidden' }}>
               <div style={{ flex: 1, position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
                 <AssetMap token={token} wellId={selectedWell} />
               </div>
             </div>
-            <div style={{ background: 'var(--orion-bg-panel)', backdropFilter: 'blur(18px)', border: '1px solid var(--orion-border)', borderRadius: 12, padding: 16, display: 'flex', flexDirection: 'column', boxShadow: 'var(--glass-shadow)', overflow: 'hidden' }}>
-              <div style={{ flex: 1, position: 'relative', overflow: 'hidden', borderRadius: 8 }}>
-                <ProductionChart token={token} wellId={selectedWell} />
+            
+            <div style={{ background: 'var(--orion-bg-panel)', backdropFilter: 'blur(18px)', border: '1px solid var(--orion-border)', borderTop: `4px solid ${ACCENT}`, borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 16, boxShadow: 'var(--glass-shadow)', overflow: 'hidden', textAlign: 'center' }}>
+              <FlaskConical size={48} strokeWidth={1} style={{ color: ACCENT, opacity: 0.8, marginBottom: 8 }} />
+              <div>
+                <h3 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px 0', color: 'var(--orion-text-primary)' }}>
+                  {selectedWell || t('dashboard.loading_wells')}
+                </h3>
+                <p style={{ fontSize: 13, color: 'var(--orion-text-muted)', lineHeight: 1.5, margin: 0 }}>
+                  Select an asset from the map or grid to drill down into its production profile and launch an AI investigation.
+                </p>
               </div>
+              
+              <button
+                style={{ marginTop: 12, width: '100%', padding: '14px 20px', borderRadius: 8, border: 'none', background: `linear-gradient(135deg, ${ACCENT}, #257470)`, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'all 0.2s', opacity: selectedWell ? 1 : 0.5 }}
+                onClick={() => selectedWell && router.push(`/dashboard/reservoir/${encodeURIComponent(selectedWell)}`)}
+                disabled={!selectedWell}
+              >
+                View Asset Profile <ChevronRight size={16} strokeWidth={3} />
+              </button>
             </div>
-          </div>
-
-          {/* Recent Investigations */}
-          <div style={{ background: 'var(--orion-bg-panel)', backdropFilter: 'blur(18px)', border: '1px solid var(--orion-border)', borderRadius: 12, padding: '20px', display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--glass-shadow)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: 14, fontWeight: 700, margin: 0, color: 'var(--orion-text-primary)' }}>{t('dashboard.recent_inv')}</h3>
-              <a href="/investigate" style={{ fontSize: 11, color: 'var(--orion-indigo)', display: 'flex', alignItems: 'center', gap: 3, textDecoration: 'none' }}>
-                {t('dashboard.view_all')} <ChevronRight size={12} />
-              </a>
-            </div>
-
-            {loadingInvs ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <Skeleton variant="card" />
-                <Skeleton variant="card" />
-              </div>
-            ) : investigations.length === 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '32px 0', border: '1px dashed var(--orion-border)', borderRadius: 8 }}>
-                <FlaskConical size={36} strokeWidth={1} style={{ color: 'var(--orion-text-muted)', opacity: 0.5 }} />
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--orion-text-secondary)' }}>{t('dashboard.no_inv')}</div>
-                  <div style={{ fontSize: 12, color: 'var(--orion-text-muted)', marginTop: 4 }}>{t('dashboard.no_inv_desc')}</div>
-                </div>
-                <button
-                  onClick={() => { setQuestion('What is the current production trend for this well and is it declining faster than expected?'); }}
-                  style={{ padding: '8px 16px', borderRadius: 7, border: `1px solid ${ACCENT}50`, background: `${ACCENT}10`, color: ACCENT, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
-                >
-                  {t('dashboard.try_sample')}
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
-                {investigations.map((inv) => (
-                  <a
-                    key={inv.investigation_id}
-                    href={`/investigate/${inv.investigation_id}`}
-                    style={{ display: 'block', padding: '12px 14px', borderRadius: 8, background: 'var(--orion-bg-card)', backdropFilter: 'blur(8px)', border: '1px solid var(--orion-border)', textDecoration: 'none', color: 'inherit', transition: 'all 0.15s' }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--orion-text-primary)' }}>{inv.well_id}</span>
-                      {inv.verdict && <VerdictBadge status={inv.verdict} compact />}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--orion-text-muted)', marginBottom: 6 }}>{inv.question?.slice(0, 90)}{inv.question?.length > 90 ? '…' : ''}</div>
-                    <div style={{ fontSize: 10, color: 'var(--orion-text-muted)' }}>
-                      {new Date(inv.created_at).toLocaleDateString()} · {inv.model_used}
-                    </div>
-                  </a>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </div>

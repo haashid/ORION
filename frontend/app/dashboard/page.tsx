@@ -25,9 +25,7 @@ export default function DashboardRedirect() {
     };
 
     const path = roleMap[baseRole] || 'reservoir';
-    // Redirect to home if they hit the root dashboard endpoint, 
-    // but typically they will be sent to /home anyway.
-    router.replace('/home');
+    router.replace(`/dashboard/${path}`);
   }, [router]);
 
   return (
